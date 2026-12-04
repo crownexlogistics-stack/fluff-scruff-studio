@@ -1,4 +1,5 @@
 import { SpecialtyEnquiryForm } from "@/components/booking/SpecialtyEnquiryForm";
+import { SEASONAL_KEYS, seasonalSpecialForAddon } from "@/lib/seasonalSpecials";
 import React, { useState, useMemo, useCallback, useRef, useEffect } from "react";
 import { useSearchParams } from "react-router-dom";
 import { ArrowLeft, Search, Dog, ChevronRight, PawPrint, Save, Move, Sparkles, Check, ChevronLeft, Calendar, Info, X, Lock, Ticket } from "lucide-react";
@@ -597,7 +598,7 @@ export function BookingFlow({ service, onClose, preselectedBreedId, preselectedP
     // other extras are full-groom only.
     const effectiveServiceType = puppySwitched ? "Puppy Special" : (selectedSub ?? service);
     const n = (addon.name || "").toLowerCase();
-    const isSeasonal = n.includes("halloween");
+    const isSeasonal = !!seasonalSpecialForAddon(n);
     if (effectiveServiceType === "Bath & Brush" && !isSeasonal) {
       const isNail = n.includes("nail");
       const isTeeth = n.includes("teeth");
@@ -608,21 +609,21 @@ export function BookingFlow({ service, onClose, preselectedBreedId, preselectedP
     if (!currentServiceRecord?.id) return !isSeasonal;
     return links.some((l) => l.service_id === currentServiceRecord.id);
   }).sort((a, b) => {
-    const s = (x: any) => ((x.name || "").toLowerCase().includes("halloween") ? 0 : 1);
+    const s = (x: any) => (seasonalSpecialForAddon(x.name) ? 0 : 1);
     return s(a) - s(b);
   });
 
   // Pre-tick the seasonal special when arriving from the homepage spotlight
-  const wantsHalloween = searchParams.get("halloween") === "1";
-  const halloweenAutoRef = useRef(false);
+  const wantedSeasonal = SEASONAL_KEYS.find((k) => searchParams.get(k) === "1") ?? null;
+  const seasonalAutoRef = useRef(false);
   useEffect(() => {
-    if (!wantsHalloween || halloweenAutoRef.current) return;
-    const h = filteredAddOns?.find((a) => (a.name || "").toLowerCase().includes("halloween"));
+    if (!wantedSeasonal || seasonalAutoRef.current) return;
+    const h = filteredAddOns?.find((a) => seasonalSpecialForAddon(a.name)?.key === wantedSeasonal);
     if (h && currentServiceRecord?.id) {
-      halloweenAutoRef.current = true;
+      seasonalAutoRef.current = true;
       setSelectedAddOns((prev) => (prev.includes(h.id) ? prev : [...prev, h.id]));
     }
-  }, [wantsHalloween, filteredAddOns, currentServiceRecord?.id]);
+  }, [wantedSeasonal, filteredAddOns, currentServiceRecord?.id]);
 
   const filteredBreeds = breedSearch.length > 0
     ? breeds?.filter((b) => b.name.toLowerCase().includes(breedSearch.toLowerCase()))

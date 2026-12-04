@@ -1,4 +1,5 @@
 import { BookingVoucherPanel } from "@/components/vouchers/BookingVoucherPanel";
+import { seasonalNotesFor } from "@/lib/seasonalSpecials";
 import { RefundNotice } from "@/components/booking-calendar/RefundNotice";
 import { useState } from "react";
 import { cn } from "@/lib/utils";
@@ -712,11 +713,11 @@ export function BookingEvent({ booking, staffIndex, startHour, durationHours = 1
                 <span className="font-medium">£{Number(ba.add_ons?.price || 0).toFixed(2)}</span>
               </div>
             ))}
-            {(bookingAddons || []).some((ba: any) => /halloween/i.test(ba.add_ons?.name || "")) && (
-              <div className="rounded-md border border-primary/40 bg-primary/10 px-2 py-1.5 text-[11px] text-foreground">
-                🎃 <strong>Halloween Special:</strong> Halloween shampoo, perfume, bandana &amp; photo
+            {seasonalNotesFor(bookingAddons).map((sp) => (
+              <div key={sp.key} className="rounded-md border border-primary/40 bg-primary/10 px-2 py-1.5 text-[11px] text-foreground">
+                {sp.emoji} <strong>{sp.name}:</strong> {sp.staffNote}
               </div>
-            )}
+            ))}
 
             <BookingVoucherPanel bookingId={booking.id} cancelled={["Cancelled", "No Show", "Refunded"].includes(booking.status)} />
 

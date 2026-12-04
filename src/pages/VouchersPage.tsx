@@ -154,7 +154,8 @@ export default function VouchersPage() {
               <div className="space-y-4 rounded-2xl border p-4 bg-card">
                 <p className="text-sm text-muted-foreground">
                   {OCCASIONS[occasion].label}: the groom price for their dog + £{opts?.seasonal_extra?.[occasion] ?? 10}
-                  {occasion === "halloween" && " (Halloween shampoo, perfume, bandana & photo)"}.
+                  {occasion === "halloween" && " (Halloween shampoo, perfume, bandana & photo)"}
+                  {occasion === "christmas" && " (Christmas shampoo, perfume, bandana & photo)"}.
                 </p>
                 <div className="flex flex-wrap gap-2">
                   {(opts?.seasonal_services ?? []).map((s) => (

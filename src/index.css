@@ -19,6 +19,10 @@
     --voucher-ink: 30 100% 97%;
     --voucher-gold: 42 70% 66%;
     --voucher-shadow: 20 30% 8%;
+    --festive-green: 152 45% 16%;
+    --festive-red: 352 74% 42%;
+    --festive-gold: 42 70% 66%;
+    --festive-snow: 30 100% 98%;
     --primary-foreground: 0 0% 100%;
 
     --secondary: 30 30% 90%;
@@ -147,5 +151,13 @@
   .voucher-classic { background: radial-gradient(120% 140% at 0% 0%, hsl(20 14% 24%), hsl(20 18% 11%)); }
   .voucher-birthday { background: radial-gradient(120% 140% at 0% 0%, hsl(275 30% 34%), hsl(280 35% 16%)); }
   .voucher-halloween { background: radial-gradient(120% 140% at 100% 0%, hsl(24 90% 30%), hsl(270 35% 10%) 65%); }
+  .festive-banner { background: linear-gradient(90deg, hsl(var(--festive-green)), hsl(var(--festive-red)), hsl(var(--festive-green))); }
+  .festive-card { background: radial-gradient(120% 140% at 0% 0%, hsl(var(--festive-green) / 0.92), hsl(var(--festive-green))); box-shadow: 0 18px 40px -18px hsl(var(--festive-green) / 0.6); }
+  .festive-hero-tint { background: linear-gradient(180deg, hsl(var(--festive-green) / 0.3), transparent 40%); }
+  .festive-snowflake { animation: festive-fall 10s linear infinite; opacity: 0; filter: drop-shadow(0 1px 2px hsl(var(--festive-green) / 0.6)); }
+  .festive-sway { animation: festive-sway 4s ease-in-out infinite; }
+  @keyframes festive-fall { 0% { transform: translateY(-10%) rotate(0deg); opacity: 0; } 10% { opacity: 0.9; } 100% { transform: translateY(70vh) rotate(180deg); opacity: 0; } }
+  @keyframes festive-sway { 0%, 100% { transform: translateY(0) rotate(-5deg); } 50% { transform: translateY(-10px) rotate(5deg); } }
+  @media (prefers-reduced-motion: reduce) { .festive-snowflake, .festive-sway { animation: none; } }
   .voucher-christmas { background: radial-gradient(120% 140% at 0% 0%, hsl(150 40% 24%), hsl(152 50% 9%)); }
 }

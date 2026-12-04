@@ -18,6 +18,12 @@ export default {
         body: ["'Nunito'", "sans-serif"],
       },
       colors: {
+        festive: {
+          green: "hsl(var(--festive-green))",
+          red: "hsl(var(--festive-red))",
+          gold: "hsl(var(--festive-gold))",
+          snow: "hsl(var(--festive-snow))",
+        },
         voucher: {
           ink: "hsl(var(--voucher-ink))",
           gold: "hsl(var(--voucher-gold))",

@@ -18,6 +18,7 @@ import { PackageDealsSection } from "@/components/PackageDealsSection";
 import InstagramFeed from "@/components/InstagramFeed";
 import { useSeasonalTheme } from "@/hooks/useSeasonalTheme";
 import { HalloweenBanner, HalloweenSpotlight, HalloweenHeroWrap } from "@/components/seasonal/HalloweenHome";
+import { ChristmasBanner, ChristmasSpotlight, ChristmasHeroWrap } from "@/components/seasonal/ChristmasHome";
 
 const CustomerHome = () => {
   const { user, signOut, loading: authLoading } = useAuth();
@@ -49,6 +50,7 @@ const CustomerHome = () => {
   return (
     <div className="min-h-screen bg-background text-foreground">
       {seasonal === "halloween" && <HalloweenBanner />}
+      {seasonal === "christmas" && <ChristmasBanner />}
       {/* ══════ NAVBAR ══════ */}
       <nav className="sticky top-0 z-50 bg-background border-b border-border/10">
         <div className="max-w-6xl mx-auto px-4 sm:px-6 flex items-center justify-between h-16">
@@ -108,10 +110,15 @@ const CustomerHome = () => {
         <HalloweenHeroWrap>
           <HeroSection onBook={() => navigate("/book")} />
         </HalloweenHeroWrap>
+      ) : seasonal === "christmas" ? (
+        <ChristmasHeroWrap>
+          <HeroSection onBook={() => navigate("/book")} />
+        </ChristmasHeroWrap>
       ) : (
         <HeroSection onBook={() => navigate("/book")} />
       )}
       {seasonal === "halloween" && <HalloweenSpotlight />}
+      {seasonal === "christmas" && <ChristmasSpotlight />}
 
 
 

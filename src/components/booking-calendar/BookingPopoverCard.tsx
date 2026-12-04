@@ -1,4 +1,5 @@
 import { BookingVoucherPanel } from "@/components/vouchers/BookingVoucherPanel";
+import { seasonalNotesFor } from "@/lib/seasonalSpecials";
 import { RefundNotice } from "@/components/booking-calendar/RefundNotice";
 import { useState } from "react";
 import { ScrollHintWrapper } from "@/components/ui/scroll-hint-wrapper";
@@ -479,11 +480,11 @@ export function BookingPopoverCard({
             <span className="font-medium">£{Number(ba.add_ons?.price || 0).toFixed(2)}</span>
           </div>
         ))}
-        {(popoverAddons || []).some((ba: any) => /halloween/i.test(ba.add_ons?.name || "")) && (
-          <div className="rounded-md border border-primary/40 bg-primary/10 px-2 py-1.5 text-[11px] text-foreground">
-            🎃 <strong>Halloween Special:</strong> Halloween shampoo, perfume, bandana &amp; photo
+        {seasonalNotesFor(popoverAddons).map((sp) => (
+          <div key={sp.key} className="rounded-md border border-primary/40 bg-primary/10 px-2 py-1.5 text-[11px] text-foreground">
+            {sp.emoji} <strong>{sp.name}:</strong> {sp.staffNote}
           </div>
-        )}
+        ))}
 
         {inferredPackageAmount > 0 && inferredAddOns.length > 0 && inferredAddOns.map((addon, i) => (
           <div key={i} className="flex justify-between">

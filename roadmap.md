@@ -21,3 +21,6 @@
 
 - [x] Gift vouchers: purchase page, card view, Stripe activation, online/phone/in-salon redemption, admin manager, seasonal control, T&Cs.
 - [ ] Publish gift vouchers (needs the user to press Publish).
+
+- [x] Christmas & New Year Special: +£10 extra, festive homepage look, dashboard switch, groomer card note.
+- [ ] Publish the Christmas & New Year Special, then switch it on from the dashboard (needs the user).
