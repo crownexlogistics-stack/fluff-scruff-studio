@@ -24,3 +24,8 @@
 
 - [x] Christmas & New Year Special: +£10 extra, festive homepage look, dashboard switch, groomer card note.
 - [ ] Publish the Christmas & New Year Special, then switch it on from the dashboard (needs the user).
+
+- [x] Booking calendar: one whole-week availability check; dates only show as available when a real free time exists.
+- [ ] Put the updated check-availability function live (blocked by Lovable Cloud maintenance on 15 Dec; retry, then compare against real diary before publishing).
+- [ ] Package booking page still works out free times in the browser; move it to the same server check.
+- [x] Replace the "feather" loading animation with grooming scissors.

@@ -1,4 +1,6 @@
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
+import { z } from "npm:zod@3.23.8";
+import { freeSlotsForDay, type SlotGroomer } from "../_shared/availabilitySlots.ts";
 
 const corsHeaders = {
   "Access-Control-Allow-Origin": "*",
@@ -26,6 +28,109 @@ function addDaysISO(iso: string, days: number): string {
 function todayISO(): string {
   const d = new Date();
   return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
+}
+
+const ISO_DATE = z.string().regex(/^\d{4}-\d{2}-\d{2}$/);
+const DaysSchema = z.object({
+  mode: z.literal("days"),
+  dates: z.array(ISO_DATE).min(1).max(14),
+  duration_minutes: z.coerce.number().int().min(15).max(600),
+  service_id: z.string().uuid(),
+  groomer_id: z.string().uuid().nullish(),
+  extra: z.object({
+    service_id: z.string().uuid(),
+    duration_minutes: z.coerce.number().int().min(15).max(600),
+  }).nullish(),
+});
+
+/**
+ * Groomers who can take this service. `strict` (online calendar) also requires a
+ * named groomer to be accepting bookings; the "find next date" scan keeps its
+ * original behaviour for a named groomer.
+ */
+async function eligibleGroomers(supabase: any, groomerId: string | null | undefined, serviceId: string | null | undefined, strict: boolean) {
+  let groomerIds: string[] = [];
+  if (groomerId && !strict) {
+    groomerIds = [groomerId];
+  } else {
+    let q = supabase.from("staff").select("id").eq("is_accepting_bookings", true).eq("block_new_bookings", false);
+    if (strict) q = q.ilike("role", "%groomer%");
+    if (groomerId) q = q.eq("id", groomerId);
+    const { data: gs, error } = await q;
+    if (error) throw error;
+    groomerIds = (gs || []).map((g: any) => g.id);
+  }
+
+  if (serviceId && groomerIds.length) {
+    const { data: ssRows, error } = await supabase.from("staff_services").select("staff_id, service_id").in("staff_id", groomerIds);
+    if (error) throw error;
+    const byStaff = new Map<string, Set<string>>();
+    for (const r of ssRows || []) {
+      if (!byStaff.has(r.staff_id)) byStaff.set(r.staff_id, new Set());
+      byStaff.get(r.staff_id)!.add(r.service_id);
+    }
+    groomerIds = groomerIds.filter((gid) => {
+      const set = byStaff.get(gid);
+      return !set || set.has(serviceId);
+    });
+  }
+
+  const staffById = new Map<string, SlotGroomer>();
+  if (groomerIds.length) {
+    const { data: staffRows, error } = await supabase.from("staff").select("id, name, employment_end_date").in("id", groomerIds);
+    if (error) throw error;
+    for (const s of staffRows || []) staffById.set(s.id, s);
+  }
+  return { groomerIds, staffById };
+}
+
+/** Free start times per date, from one set of lookups covering all the dates. */
+async function slotsForDates(supabase: any, dates: string[], groomerIds: string[], staffById: Map<string, SlotGroomer>, duration: number): Promise<Record<string, string[]>> {
+  const [overridesRes, baseRes, bookingsRes, migratedRes, holdsRes] = await Promise.all([
+    supabase.from("staff_schedule_overrides").select("staff_id, override_date, start_time, end_time, is_working").in("override_date", dates).in("staff_id", groomerIds),
+    supabase.from("staff_availability").select("staff_id, day_of_week, start_time, end_time, is_available").eq("is_available", true).in("staff_id", groomerIds),
+    supabase.from("bookings").select("staff_id, booking_date, booking_time, duration_minutes, services(duration_minutes), breeds(duration_minutes)").in("booking_date", dates).in("staff_id", groomerIds).not("status", "in", "(Cancelled,No Show,Refunded)").limit(5000),
+    supabase.from("migrated_bookings").select("booking_date, booking_time, duration_minutes, staff_name").in("booking_date", dates).eq("is_future_booking", true).limit(5000),
+    supabase.from("phone_intakes").select("staff_id, slot_date, slot_time, duration_minutes").in("slot_date", dates).in("staff_id", groomerIds).in("status", ["awaiting", "submitted"]).is("hold_released_at", null).gt("hold_expires_at", new Date().toISOString()),
+  ]);
+  // Never guess: if any lookup fails, fail the request rather than show times that may be taken.
+  for (const r of [overridesRes, baseRes, bookingsRes, migratedRes, holdsRes]) if (r.error) throw r.error;
+
+  const groomers = groomerIds.map((id) => staffById.get(id)).filter(Boolean) as SlotGroomer[];
+  const today0 = todayISO();
+  const out: Record<string, string[]> = {};
+
+  for (const d of dates) {
+    const dbDayOfWeek = (new Date(d + "T00:00:00Z").getUTCDay() + 6) % 7;
+    let minStartMinutes = 0;
+    if (d === today0) {
+      const now = new Date();
+      minStartMinutes = now.getHours() * 60 + now.getMinutes() + 30;
+    }
+    const busy = [
+      ...(bookingsRes.data || []).filter((b: any) => b.booking_date === d).map((b: any) => ({
+        staff_id: b.staff_id,
+        start_time: b.booking_time,
+        duration_minutes: Number(b.duration_minutes ?? b.services?.duration_minutes ?? b.breeds?.duration_minutes ?? 90),
+      })),
+      ...(holdsRes.data || []).filter((h: any) => h.slot_date === d).map((h: any) => ({
+        staff_id: h.staff_id,
+        start_time: h.slot_time,
+        duration_minutes: Number(h.duration_minutes),
+      })),
+    ];
+    out[d] = freeSlotsForDay({
+      date: d,
+      durationMinutes: duration,
+      groomers,
+      overrides: (overridesRes.data || []).filter((o: any) => o.override_date === d),
+      base: (baseRes.data || []).filter((b: any) => b.day_of_week === dbDayOfWeek),
+      busy,
+      migrated: (migratedRes.data || []).filter((m: any) => m.booking_date === d),
+      minStartMinutes,
+    });
+  }
+  return out;
 }
 
 Deno.serve(async (req) => {
@@ -64,33 +169,7 @@ Deno.serve(async (req) => {
         );
       }
 
-      let groomerIds: string[] = [];
-      if (groomer_id) {
-        groomerIds = [groomer_id];
-      } else {
-        const { data: gs } = await supabase
-          .from("staff")
-          .select("id")
-          .eq("is_accepting_bookings", true)
-          .eq("block_new_bookings", false);
-        groomerIds = (gs || []).map((g: any) => g.id);
-      }
-
-      if (service_id && groomerIds.length) {
-        const { data: ssRows } = await supabase
-          .from("staff_services")
-          .select("staff_id, service_id")
-          .in("staff_id", groomerIds);
-        const byStaff = new Map<string, Set<string>>();
-        for (const r of ssRows || []) {
-          if (!byStaff.has(r.staff_id)) byStaff.set(r.staff_id, new Set());
-          byStaff.get(r.staff_id)!.add(r.service_id);
-        }
-        groomerIds = groomerIds.filter(gid => {
-          const set = byStaff.get(gid);
-          return !set || set.has(service_id);
-        });
-      }
+      const { groomerIds, staffById } = await eligibleGroomers(supabase, groomer_id, service_id, false);
 
       if (!groomerIds.length) {
         return new Response(
@@ -99,142 +178,30 @@ Deno.serve(async (req) => {
         );
       }
 
-      const { data: staffRows } = await supabase
-        .from("staff")
-        .select("id, name, employment_end_date")
-        .in("id", groomerIds);
-      const staffById = new Map<string, any>((staffRows || []).map((s: any) => [s.id, s]));
-
       const scanStart = (typeof start_from === "string" && /^\d{4}-\d{2}-\d{2}$/.test(start_from)) ? start_from : todayISO();
       const today0 = todayISO();
       const SCAN_DAYS = 60;
-      const GRANULARITY = 30;
 
       console.log(`[check-availability:asap] from=${scanStart} days=${SCAN_DAYS} groomers=${groomerIds.length} duration=${duration_minutes}`);
 
-      for (let i = 0; i < SCAN_DAYS; i++) {
-        const d = addDaysISO(scanStart, i);
-        if (d < today0) continue;
-
-        const dateObj = new Date(d + "T00:00:00Z");
-        const dbDayOfWeek = (dateObj.getUTCDay() + 6) % 7;
-
-        const [overridesRes, baseRes, bookingsRes, migratedRes, holdsRes] = await Promise.all([
-          supabase.from("staff_schedule_overrides").select("staff_id, start_time, end_time, is_working").eq("override_date", d).in("staff_id", groomerIds),
-          supabase.from("staff_availability").select("staff_id, start_time, end_time, is_available").eq("day_of_week", dbDayOfWeek).eq("is_available", true).in("staff_id", groomerIds),
-          supabase.from("bookings").select("staff_id, booking_time, duration_minutes, services(duration_minutes), breeds(duration_minutes)").eq("booking_date", d).in("staff_id", groomerIds).not("status", "in", "(Cancelled,No Show,Refunded)"),
-          supabase.from("migrated_bookings").select("booking_time, duration_minutes, staff_name").eq("booking_date", d).eq("is_future_booking", true),
-          supabase.from("phone_intakes").select("staff_id,slot_time,duration_minutes").eq("slot_date", d).in("staff_id", groomerIds).in("status", ["awaiting", "submitted"]).is("hold_released_at", null).gt("hold_expires_at", new Date().toISOString()),
-        ]);
-        if (holdsRes.error) throw holdsRes.error;
-
-        const overridesByStaff = new Map<string, any[]>();
-        for (const o of overridesRes.data || []) {
-          if (!overridesByStaff.has(o.staff_id)) overridesByStaff.set(o.staff_id, []);
-          overridesByStaff.get(o.staff_id)!.push(o);
+      // Scan a week at a time: one set of lookups per week instead of per day.
+      for (let i = 0; i < SCAN_DAYS; i += 7) {
+        const chunk: string[] = [];
+        for (let j = i; j < Math.min(i + 7, SCAN_DAYS); j++) {
+          const d = addDaysISO(scanStart, j);
+          if (d >= today0) chunk.push(d);
         }
-        const baseByStaff = new Map<string, any[]>();
-        for (const b of baseRes.data || []) {
-          if (!baseByStaff.has(b.staff_id)) baseByStaff.set(b.staff_id, []);
-          baseByStaff.get(b.staff_id)!.push(b);
-        }
-        const bookingsByStaff = new Map<string, any[]>();
-        for (const b of bookingsRes.data || []) {
-          if (!bookingsByStaff.has(b.staff_id)) bookingsByStaff.set(b.staff_id, []);
-          bookingsByStaff.get(b.staff_id)!.push(b);
-        }
-
-        const slotsForDay = new Set<string>();
-
-        for (const gid of groomerIds) {
-          const staff = staffById.get(gid);
-          if (!staff) continue;
-          if (staff.employment_end_date && staff.employment_end_date < d) continue;
-
-          const ovs = overridesByStaff.get(gid) || [];
-          const fullDayOff = ovs.some((o: any) => !o.is_working && !o.start_time && !o.end_time);
-          if (fullDayOff) continue;
-
-          const partialBlocks = ovs.filter((o: any) => !o.is_working && o.start_time && o.end_time);
-          const manualOpenings = ovs.filter((o: any) => o.is_working && o.start_time && o.end_time);
-          const base = baseByStaff.get(gid) || [];
-
-          let windows: { start: number; end: number }[] = [];
-          if (manualOpenings.length > 0) {
-            for (const mo of manualOpenings) windows.push({ start: parseTimeToMinutes(mo.start_time), end: parseTimeToMinutes(mo.end_time) });
-            for (const bs of base) windows.push({ start: parseTimeToMinutes(bs.start_time), end: parseTimeToMinutes(bs.end_time) });
-            windows.sort((a, b) => a.start - b.start);
-            const merged: { start: number; end: number }[] = windows.length ? [windows[0]] : [];
-            for (let k = 1; k < windows.length; k++) {
-              const last = merged[merged.length - 1];
-              if (windows[k].start <= last.end) last.end = Math.max(last.end, windows[k].end);
-              else merged.push(windows[k]);
-            }
-            windows = merged;
-          } else if (base.length > 0) {
-            for (const bs of base) windows.push({ start: parseTimeToMinutes(bs.start_time), end: parseTimeToMinutes(bs.end_time) });
+        if (!chunk.length) continue;
+        const byDate = await slotsForDates(supabase, chunk, groomerIds, staffById, Number(duration_minutes));
+        for (const d of chunk) {
+          const sorted = byDate[d] || [];
+          if (sorted.length > 0) {
+            console.log(`[check-availability:asap] Found ${sorted.length} slots on ${d}`);
+            return new Response(
+              JSON.stringify({ available: false, asap: true, next_available_date: d, next_available_slots: sorted }),
+              { headers: { ...corsHeaders, "Content-Type": "application/json" } }
+            );
           }
-
-          for (const block of partialBlocks) {
-            const bStart = parseTimeToMinutes(block.start_time);
-            const bEnd = parseTimeToMinutes(block.end_time);
-            const nw: { start: number; end: number }[] = [];
-            for (const w of windows) {
-              if (bEnd <= w.start || bStart >= w.end) nw.push(w);
-              else {
-                if (w.start < bStart) nw.push({ start: w.start, end: bStart });
-                if (w.end > bEnd) nw.push({ start: bEnd, end: w.end });
-              }
-            }
-            windows = nw;
-          }
-
-          if (!windows.length) continue;
-
-          const intervals: { start: number; end: number }[] = [];
-          for (const hold of holdsRes.data || []) {
-            if (hold.staff_id !== gid) continue;
-            const start = parseTimeToMinutes(hold.slot_time);
-            intervals.push({ start, end: start + hold.duration_minutes });
-          }
-          for (const b of bookingsByStaff.get(gid) || []) {
-            const s = parseTimeToMinutes(b.booking_time);
-            const dur = Number(b.duration_minutes ?? b.services?.duration_minutes ?? b.breeds?.duration_minutes ?? 90);
-            intervals.push({ start: s, end: s + dur });
-          }
-          const firstName = (staff.name || "").split(" ")[0]?.toLowerCase() || "";
-          for (const mb of migratedRes.data || []) {
-            if (!mb.booking_time) continue;
-            const mbFirst = (mb.staff_name || "").split(" ")[0]?.toLowerCase() || "";
-            if (mbFirst !== firstName) continue;
-            const s = parseTimeToMinutes(mb.booking_time);
-            const dur = Number(mb.duration_minutes || 90);
-            intervals.push({ start: s, end: s + dur });
-          }
-
-          let minStart = 0;
-          if (d === today0) {
-            const now = new Date();
-            minStart = now.getHours() * 60 + now.getMinutes() + 30;
-          }
-
-          for (const w of windows) {
-            const startAt = Math.max(w.start, Math.ceil(minStart / GRANULARITY) * GRANULARITY);
-            for (let t = startAt; t + duration_minutes <= w.end; t += GRANULARITY) {
-              const slotEnd = t + duration_minutes;
-              const overlaps = intervals.some(iv => t < iv.end && slotEnd > iv.start);
-              if (!overlaps) slotsForDay.add(minutesToTime(t));
-            }
-          }
-        }
-
-        if (slotsForDay.size > 0) {
-          const sorted = Array.from(slotsForDay).sort();
-          console.log(`[check-availability:asap] Found ${sorted.length} slots on ${d}`);
-          return new Response(
-            JSON.stringify({ available: false, asap: true, next_available_date: d, next_available_slots: sorted }),
-            { headers: { ...corsHeaders, "Content-Type": "application/json" } }
-          );
         }
       }
 
@@ -243,6 +210,45 @@ Deno.serve(async (req) => {
         { headers: { ...corsHeaders, "Content-Type": "application/json" } }
       );
     }
+
+    // ───────────────────────────────────────────────────────────────
+    // DAYS MODE — every free time for a list of dates in ONE request.
+    // Used by the online calendar so a date only shows as available
+    // when a real free time exists.
+    // ───────────────────────────────────────────────────────────────
+    if (body?.mode === "days") {
+      const parsed = DaysSchema.safeParse(body);
+      if (!parsed.success) {
+        return new Response(
+          JSON.stringify({ error: parsed.error.flatten().fieldErrors }),
+          { status: 400, headers: { ...corsHeaders, "Content-Type": "application/json" } }
+        );
+      }
+      const req = parsed.data;
+      const today0 = todayISO();
+      const dates = Array.from(new Set(req.dates));
+      const futureDates = dates.filter((d) => d >= today0);
+
+      const compute = async (serviceId: string, duration: number) => {
+        const out: Record<string, string[]> = {};
+        for (const d of dates) out[d] = [];
+        if (!futureDates.length) return out;
+        const { groomerIds, staffById } = await eligibleGroomers(supabase, req.groomer_id, serviceId, true);
+        if (!groomerIds.length) return out;
+        return { ...out, ...(await slotsForDates(supabase, futureDates, groomerIds, staffById, duration)) };
+      };
+
+      const [days, extraDays] = await Promise.all([
+        compute(req.service_id, req.duration_minutes),
+        req.extra ? compute(req.extra.service_id, req.extra.duration_minutes) : Promise.resolve(null),
+      ]);
+      console.log(`[check-availability:days] dates=${dates.length} duration=${req.duration_minutes} open=${Object.values(days).filter((s) => s.length).length}`);
+      return new Response(
+        JSON.stringify({ days, extra_days: extraDays }),
+        { headers: { ...corsHeaders, "Content-Type": "application/json" } }
+      );
+    }
+
 
     if (!groomer_id || !date || !start_time || !duration_minutes) {
       return new Response(

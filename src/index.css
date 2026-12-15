@@ -159,5 +159,19 @@
   @keyframes festive-fall { 0% { transform: translateY(-10%) rotate(0deg); opacity: 0; } 10% { opacity: 0.9; } 100% { transform: translateY(70vh) rotate(180deg); opacity: 0; } }
   @keyframes festive-sway { 0%, 100% { transform: translateY(0) rotate(-5deg); } 50% { transform: translateY(-10px) rotate(5deg); } }
   @media (prefers-reduced-motion: reduce) { .festive-snowflake, .festive-sway { animation: none; } }
+  /* Grooming scissors loading animation */
+  .scissors-blade-a, .scissors-blade-b { transform-box: view-box; transform-origin: 32px 34px; }
+  .scissors-blade-a { animation: scissors-snip-a 0.9s ease-in-out infinite; }
+  .scissors-blade-b { animation: scissors-snip-b 0.9s ease-in-out infinite; }
+  .scissors-sparkle { transform-box: fill-box; transform-origin: center; animation: scissors-twinkle 0.9s ease-in-out infinite; }
+  .scissors-sparkle-late { animation-delay: 0.45s; }
+  @keyframes scissors-snip-a { 0%, 100% { transform: rotate(26deg); } 50% { transform: rotate(7deg); } }
+  @keyframes scissors-snip-b { 0%, 100% { transform: rotate(-26deg); } 50% { transform: rotate(-7deg); } }
+  @keyframes scissors-twinkle { 0%, 100% { transform: scale(0.3); opacity: 0; } 50% { transform: scale(1); opacity: 1; } }
+  @media (prefers-reduced-motion: reduce) {
+    .scissors-blade-a { animation: none; transform: rotate(18deg); }
+    .scissors-blade-b { animation: none; transform: rotate(-18deg); }
+    .scissors-sparkle { animation: none; opacity: 0.8; }
+  }
   .voucher-christmas { background: radial-gradient(120% 140% at 0% 0%, hsl(150 40% 24%), hsl(152 50% 9%)); }
 }

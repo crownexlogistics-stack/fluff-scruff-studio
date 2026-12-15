@@ -3,7 +3,7 @@ import { SEASONAL_KEYS, seasonalSpecialForAddon } from "@/lib/seasonalSpecials";
 import React, { useState, useMemo, useCallback, useRef, useEffect } from "react";
 import { useSearchParams } from "react-router-dom";
 import { ArrowLeft, Search, Dog, ChevronRight, PawPrint, Save, Move, Sparkles, Check, ChevronLeft, Calendar, Info, X, Lock, Ticket } from "lucide-react";
-import { generateAvailableSlots, dateHasAnyAvailability, findFreeGroomer, parseTimeToMinutes, filterGroomersByService } from "@/lib/availability";
+import { parseTimeToMinutes, filterGroomersByService } from "@/lib/availability";
 import type { StaffAvailability, ScheduleOverride, ExistingBooking, Groomer } from "@/lib/availability";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
@@ -77,29 +77,24 @@ function PawProgressBar({ steps, currentStep }: { steps: Step[]; currentStep: St
   );
 }
 
-// ─── Tail Wag Spinner ───────────────────────────────────────────────
-function TailWagSpinner({ size = 40, label }: { size?: number; label?: string }) {
+// ─── Grooming Scissors Spinner ──────────────────────────────────────
+function ScissorsSpinner({ size = 40, label }: { size?: number; label?: string }) {
+  const half = (
+    <>
+      <path d="M32 34 L29.6 12 Q31.5 5 33.6 10 L35 34 Z" fill="hsl(var(--foreground) / 0.72)" />
+      <path d="M32 34 L32 45" stroke="hsl(var(--accent))" strokeWidth={3.2} strokeLinecap="round" />
+      <circle cx={32} cy={51} r={5.6} fill="none" stroke="hsl(var(--accent))" strokeWidth={3.2} />
+    </>
+  );
   return (
-    <div className="flex flex-col items-center gap-2">
-      <motion.svg
-        width={size}
-        height={size}
-        viewBox="0 0 64 64"
-        animate={{ rotate: [-20, 20, -20] }}
-        transition={{ repeat: Infinity, duration: 0.4, ease: "easeInOut" }}
-        style={{ originX: "50%", originY: "100%" }}
-      >
-        <path
-          d="M32 58 C32 58 28 40 20 28 C14 19 8 16 8 16 C8 16 18 12 26 20 C34 28 32 58 32 58Z"
-          fill="hsl(var(--accent))"
-          opacity={0.8}
-        />
-        <path
-          d="M32 58 C32 58 36 40 44 28 C50 19 56 16 56 16 C56 16 46 12 38 20 C30 28 32 58 32 58Z"
-          fill="hsl(var(--accent))"
-          opacity={0.5}
-        />
-      </motion.svg>
+    <div className="flex flex-col items-center gap-2" role="status" aria-label={label ?? "Loading"}>
+      <svg width={size} height={size} viewBox="0 0 64 64" aria-hidden="true">
+        <g className="scissors-blade-a">{half}</g>
+        <g className="scissors-blade-b">{half}</g>
+        <circle cx={32} cy={34} r={2.4} fill="hsl(var(--background))" stroke="hsl(var(--accent))" strokeWidth={1.4} />
+        <path className="scissors-sparkle" d="M52 10 l1.6 4 4 1.6 -4 1.6 -1.6 4 -1.6 -4 -4 -1.6 4 -1.6 Z" fill="hsl(var(--accent))" />
+        <path className="scissors-sparkle scissors-sparkle-late" d="M11 20 l1.1 2.8 2.8 1.1 -2.8 1.1 -1.1 2.8 -1.1 -2.8 -2.8 -1.1 2.8 -1.1 Z" fill="hsl(var(--accent))" />
+      </svg>
       {label && <p className="text-sm text-muted-foreground font-body">{label}</p>}
     </div>
   );
@@ -212,8 +207,6 @@ export function BookingFlow({ service, onClose, preselectedBreedId, preselectedP
   const [showPuppyPopup, setShowPuppyPopup] = useState(false);
   const [migratedDetected, setMigratedDetected] = useState<{ found: boolean; name?: string } | null>(null);
   const [checkingMigrated, setCheckingMigrated] = useState(false);
-  const [serverVerifiedSlots, setServerVerifiedSlots] = useState<string[] | null>(null);
-  const [verifyingSlots, setVerifyingSlots] = useState(false);
   const [packagePromptDismissed, setPackagePromptDismissed] = useState(false);
   const [showPackagePopup, setShowPackagePopup] = useState(false);
   const [bbSuggestionDismissed, setBbSuggestionDismissed] = useState(false);
@@ -1006,21 +999,35 @@ export function BookingFlow({ service, onClose, preselectedBreedId, preselectedP
 
         assignedStaffId = selectedStaffId;
       } else {
-        // No preference — find any free groomer by priority
-        const freeGroomer = findFreeGroomer(
-          selectedTime!,
-          bookingDuration,
-          bookingDate,
-          groomers,
-          baseSchedules,
-          freshOverrides,
-          freshBookings,
-          staffServices,
-          resolvedServiceId
-        );
+        // No preference — take the first free groomer in priority order.
+        // The browser cannot see other customers' bookings, so the server is asked about each groomer.
+        const candidates = filterGroomersByService(groomers, resolvedServiceId, staffServices)
+          .filter(g => !g.employment_end_date || g.employment_end_date >= selectedDate!)
+          .sort((x, y) => (x.booking_priority ?? 999) - (y.booking_priority ?? 999));
+        let freeGroomer: Groomer | null = null;
+        for (const g of candidates) {
+          const { data: check, error: checkError } = await supabase.functions.invoke("check-availability", {
+            body: {
+              groomer_id: g.id,
+              date: selectedDate,
+              start_time: selectedTime,
+              duration_minutes: bookingDuration,
+              service_id: resolvedServiceId,
+              booking_source: "online",
+            },
+          });
+          if (checkError) {
+            console.error("[booking] Availability check failed:", checkError);
+            setAlertMessage("Could not verify availability — please try again.");
+            setIsSubmitting(false);
+            return;
+          }
+          if (check?.available) { freeGroomer = g; break; }
+        }
 
         if (!freeGroomer) {
-          setAlertMessage("This slot is no longer available. The groomer's schedule changed while you were booking. Please choose another time.");
+          queryClient.invalidateQueries({ queryKey: ["week-availability"] });
+          setAlertMessage("Sorry, this time has just been taken. Please choose another time.");
           setIsSubmitting(false);
           return;
         }
@@ -1271,134 +1278,6 @@ export function BookingFlow({ service, onClose, preselectedBreedId, preselectedP
     }
   }, [step, service, effectiveService, onClose, needsBreed, dogAgeYears, dogAgeMonths, selectedBreed, puppySwitched, isFixedPrice, goToStep]);
 
-  const { data: existingBookingsForDate } = useQuery({
-    queryKey: ["bookings-for-date", selectedDate],
-    queryFn: async () => {
-      if (!selectedDate) return [];
-      const [bookingsRes, migratedRes] = await Promise.all([
-        supabase
-          .from("bookings")
-          .select("booking_time, staff_id, duration_minutes, services(duration_minutes), breeds(duration_minutes)")
-          .eq("booking_date", selectedDate)
-          .not("status", "in", "(Cancelled,No Show,Refunded)"),
-        supabase
-          .from("migrated_bookings")
-          .select("booking_time, staff_name, duration_minutes")
-          .eq("booking_date", selectedDate)
-          .eq("is_future_booking", true),
-      ]);
-      if (bookingsRes.error) throw bookingsRes.error;
-      const realBookings = (bookingsRes.data || []) as ExistingBooking[];
-      
-      // Convert migrated bookings to ExistingBooking format
-      const migratedAsBookings: ExistingBooking[] = (migratedRes.data || [])
-        .map((mb: any) => {
-          const firstName = mb.staff_name?.split(" ")[0]?.toLowerCase() || "";
-          const matched = groomers?.find(g => g.name.split(" ")[0].toLowerCase() === firstName);
-          if (!matched || !mb.booking_time) return null;
-          return {
-            staff_id: matched.id,
-            booking_time: mb.booking_time,
-            services: { duration_minutes: mb.duration_minutes || 60 },
-          } as ExistingBooking;
-        })
-        .filter(Boolean) as ExistingBooking[];
-      
-      console.log(`[availability] Date ${selectedDate}: ${realBookings.length} bookings + ${migratedAsBookings.length} migrated bookings`);
-      return [...realBookings, ...migratedAsBookings];
-    },
-    enabled: !!selectedDate && !!groomers?.length,
-  });
-
-  const clientSideSlots = useMemo(() => {
-    if (!selectedDate || !groomers?.length || !baseSchedules) return [];
-    const date = new Date(selectedDate + "T00:00:00");
-    // If customer selected a specific groomer, only show THAT groomer's available slots
-    const groomersForSlots = (isExistingCustomer && selectedStaffId)
-      ? groomers.filter(g => g.id === selectedStaffId)
-      : groomers;
-    const serviceDurationForSlots = serviceType === "Bath & Brush" ? bathBrushDuration : serviceDuration;
-    if (!groomersForSlots.length) return [];
-    console.log(`[availability] Generating slots: duration=${serviceDurationForSlots}min, groomers=${groomersForSlots.length}, bookings=${(existingBookingsForDate || []).length}`);
-    return generateAvailableSlots(
-      date,
-      serviceDurationForSlots,
-      groomersForSlots,
-      baseSchedules,
-      allOverridesForDate || [],
-      existingBookingsForDate || [],
-      30,
-      staffServices,
-      currentServiceRecord?.id ?? null
-    );
-  }, [selectedDate, groomers, baseSchedules, allOverridesForDate, existingBookingsForDate, serviceDuration, bathBrushDuration, serviceType, isExistingCustomer, selectedStaffId, staffServices, currentServiceRecord?.id]);
-
-  // Server-side verification of every slot via check-availability edge function
-  useEffect(() => {
-    if (!clientSideSlots.length || !selectedDate) {
-      setServerVerifiedSlots([]);
-      setVerifyingSlots(false);
-      return;
-    }
-
-    // Determine which groomer(s) to check — if customer picked one, use that; otherwise check all
-    const groomerIdsToCheck = (isExistingCustomer && selectedStaffId)
-      ? [selectedStaffId]
-      : (groomers || []).map(g => g.id);
-
-    if (!groomerIdsToCheck.length) {
-      setServerVerifiedSlots([]);
-      return;
-    }
-
-    let cancelled = false;
-    setVerifyingSlots(true);
-    setServerVerifiedSlots(null);
-
-    (async () => {
-      console.log(`[availability] Server-verifying ${clientSideSlots.length} slots for date=${selectedDate}`);
-      const verified: string[] = [];
-
-      // Check all slots in parallel (batch of promises)
-      const results = await Promise.all(
-        clientSideSlots.map(async (time) => {
-          // For "any groomer" mode, check each groomer until one is available
-          for (const gid of groomerIdsToCheck) {
-            try {
-              const { data } = await supabase.functions.invoke("check-availability", {
-                body: {
-                  groomer_id: gid,
-                  date: selectedDate,
-                  start_time: time,
-                  duration_minutes: serviceType === "Bath & Brush" ? bathBrushDuration : serviceDuration,
-                  service_id: currentServiceRecord?.id ?? null,
-                },
-              });
-              if (data?.available) return time;
-            } catch (err) {
-              console.warn(`[availability] Edge fn error for slot ${time} groomer ${gid}:`, err);
-            }
-          }
-          return null; // No groomer available for this slot
-        })
-      );
-
-      if (cancelled) return;
-
-      for (const r of results) {
-        if (r) verified.push(r);
-      }
-
-      console.log(`[availability] Server verified: ${verified.length}/${clientSideSlots.length} slots available`);
-      setServerVerifiedSlots(verified);
-      setVerifyingSlots(false);
-    })();
-
-    return () => { cancelled = true; };
-  }, [clientSideSlots, selectedDate, serviceDuration, bathBrushDuration, serviceType, groomers, isExistingCustomer, selectedStaffId, currentServiceRecord?.id]);
-
-  // Use server-verified slots for display; fall back to empty while verifying
-  const availableTimeSlots = serverVerifiedSlots ?? [];
 
   // ─── Earlier Bath & Brush suggestion ─────────────────────────────
   // Only relevant when the customer is booking a Full Groom.
@@ -1416,6 +1295,54 @@ export function BookingFlow({ service, onClose, preselectedBreedId, preselectedP
     },
     enabled: isFullGroomFlow,
   });
+
+  // ─── Real free times for the whole visible week, in ONE request ───
+  // The server works out every free time (rota, overtime, blocks, bookings,
+  // old-system bookings and phone holds), so a date only looks available
+  // when a customer can genuinely book a time on it.
+  const isoOf = (d: Date) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+  const slotDuration = serviceType === "Bath & Brush" ? bathBrushDuration : serviceDuration;
+  const preferredGroomerId = (isExistingCustomer && selectedStaffId) ? selectedStaffId : null;
+  const bbFallbackServiceId = (isFullGroomFlow && !preferredGroomerId) ? (bbServiceRecord?.id ?? null) : null;
+  const bbFallbackReady = !isFullGroomFlow || bbServiceRecord !== undefined;
+  const availabilityDates = useMemo(() => {
+    const list = getWeekDays(weekStart).map(isoOf);
+    if (selectedDate && !list.includes(selectedDate)) list.push(selectedDate);
+    return list;
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [weekStart, selectedDate]);
+
+  const weekAvailability = useQuery({
+    queryKey: ["week-availability", availabilityDates, currentServiceRecord?.id ?? null, slotDuration, preferredGroomerId, bbFallbackServiceId, bathBrushDuration],
+    queryFn: async () => {
+      const { data, error } = await supabase.functions.invoke("check-availability", {
+        body: {
+          mode: "days",
+          dates: availabilityDates,
+          service_id: currentServiceRecord!.id,
+          duration_minutes: slotDuration,
+          groomer_id: preferredGroomerId,
+          extra: bbFallbackServiceId ? { service_id: bbFallbackServiceId, duration_minutes: bathBrushDuration } : null,
+        },
+      });
+      if (error) throw error;
+      if (!data?.days) throw new Error("Availability response missing days");
+      return {
+        days: data.days as Record<string, string[]>,
+        extraDays: (data.extra_days ?? {}) as Record<string, string[]>,
+      };
+    },
+    enabled: step === "calendar" && !!currentServiceRecord?.id && !!slotDuration && bbFallbackReady,
+    staleTime: 15_000,
+    refetchInterval: 60_000,
+  });
+
+  const availabilityFailed = weekAvailability.isError && !weekAvailability.data;
+  const verifyingSlots = !weekAvailability.data && !availabilityFailed;
+  const availableTimeSlots = (selectedDate && weekAvailability.data?.days[selectedDate]) || [];
+  // Same-day Bath & Brush times, offered only when the Full Groom is full that day.
+  const bbVerifiedSlots = (selectedDate && weekAvailability.data?.extraDays[selectedDate]) || [];
+  const bbVerifying = false;
 
   // 14-day lookahead window for scanning earlier B&B availability.
   const lookaheadStart = useMemo(() => {
@@ -1480,69 +1407,6 @@ export function BookingFlow({ service, onClose, preselectedBreedId, preselectedP
     enabled: isFullGroomFlow && !!groomers?.length,
   });
 
-  // Compute Bath & Brush availability on the SAME selected date (no cross-date suggestion).
-  const bbSlotsOnSelectedDate = useMemo(() => {
-    if (!isFullGroomFlow || !selectedDate || !groomers?.length || !baseSchedules) return [];
-    if (!bbServiceRecord?.id) return [];
-    if (isExistingCustomer && selectedStaffId) return [];
-    const date = new Date(selectedDate + "T00:00:00");
-    return generateAvailableSlots(
-      date,
-      bathBrushDuration,
-      groomers,
-      baseSchedules,
-      allOverridesForDate || [],
-      existingBookingsForDate || [],
-      30,
-      staffServices,
-      bbServiceRecord.id
-    );
-  }, [isFullGroomFlow, selectedDate, groomers, baseSchedules, allOverridesForDate, existingBookingsForDate, bathBrushDuration, staffServices, bbServiceRecord?.id, isExistingCustomer, selectedStaffId]);
-
-  // Server-verify the BB slots (mirrors Full Groom verification) so we don't
-  // suggest Bath & Brush on a date where no groomer can actually take it
-  // (e.g. blocked, not assigned to BB, employment ended, etc.).
-  const [bbVerifiedSlots, setBbVerifiedSlots] = useState<string[]>([]);
-  const [bbVerifying, setBbVerifying] = useState(false);
-  useEffect(() => {
-    if (!isFullGroomFlow || !selectedDate || !bbServiceRecord?.id || !bbSlotsOnSelectedDate.length) {
-      setBbVerifiedSlots([]);
-      setBbVerifying(false);
-      return;
-    }
-    const groomerIdsToCheck = (groomers || []).map(g => g.id);
-    if (!groomerIdsToCheck.length) { setBbVerifiedSlots([]); return; }
-    let cancelled = false;
-    setBbVerifying(true);
-    (async () => {
-      const results = await Promise.all(
-        bbSlotsOnSelectedDate.map(async (time) => {
-          for (const gid of groomerIdsToCheck) {
-            try {
-              const { data } = await supabase.functions.invoke("check-availability", {
-                body: {
-                  groomer_id: gid,
-                  date: selectedDate,
-                  start_time: time,
-                  duration_minutes: bathBrushDuration,
-                  service_id: bbServiceRecord.id,
-                },
-              });
-              if (data?.available) return time;
-            } catch (err) {
-              console.warn(`[bb-verify] Edge fn error for ${time}/${gid}:`, err);
-            }
-          }
-          return null;
-        })
-      );
-      if (cancelled) return;
-      setBbVerifiedSlots(results.filter((r): r is string => !!r));
-      setBbVerifying(false);
-    })();
-    return () => { cancelled = true; };
-  }, [isFullGroomFlow, selectedDate, bbSlotsOnSelectedDate, bbServiceRecord?.id, bathBrushDuration, groomers]);
-
   // Reset per-date dismissal whenever the user picks a different date.
   useEffect(() => {
     setBbSuggestionDismissed(false);
@@ -1583,13 +1447,15 @@ export function BookingFlow({ service, onClose, preselectedBreedId, preselectedP
     toast.success("Switched to Bath & Brush — pick your time");
   };
 
+  /** True only when the server found at least one real free time for this service on that date. */
+  const dateHasFreeTimes = (d: Date) => (weekAvailability.data?.days[isoOf(d)]?.length ?? 0) > 0;
+
   const isDateSelectableDate = (d: Date) => {
     const todayStart = new Date(today.getFullYear(), today.getMonth(), today.getDate());
     if (d <= todayStart) return false;
-    if (!groomers?.length || !baseSchedules) return false;
-    const dateStr = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
-    const overridesForDay = (allOverridesForWeek || []).filter(o => o.override_date === dateStr);
-    return dateHasAnyAvailability(d, groomers, baseSchedules, overridesForDay);
+    if (!weekAvailability.data) return false;
+    // A Full Groom day that is full can still be opened when a Bath & Brush is free that day.
+    return dateHasFreeTimes(d) || (weekAvailability.data.extraDays[isoOf(d)]?.length ?? 0) > 0;
   };
 
   const formatSelectedDate = (dateStr: string) => {
@@ -1639,6 +1505,8 @@ export function BookingFlow({ service, onClose, preselectedBreedId, preselectedP
     setWeekStart(next);
   };
 
+  const tomorrowStr = isoOf(new Date(today.getFullYear(), today.getMonth(), today.getDate() + 1));
+
   const handleFindNextAvailable = async () => {
     setSearchingNext(true);
     setNextSearchError(null);
@@ -1646,7 +1514,7 @@ export function BookingFlow({ service, onClose, preselectedBreedId, preselectedP
       const { data, error } = await supabase.functions.invoke("check-availability", {
         body: {
           date: "asap",
-          start_from: selectedDate || undefined,
+          start_from: (selectedDate && selectedDate >= weekStartStr) ? selectedDate : (weekStartStr > tomorrowStr ? weekStartStr : tomorrowStr),
           service_id: currentServiceRecord?.id ?? null,
           duration_minutes: serviceType === "Bath & Brush" ? bathBrushDuration : serviceDuration,
           groomer_id: (isExistingCustomer && selectedStaffId) ? selectedStaffId : undefined,
@@ -1675,6 +1543,7 @@ export function BookingFlow({ service, onClose, preselectedBreedId, preselectedP
   const canGoPrevWeek = weekStart > getMonday(today);
   const weekDays = getWeekDays(weekStart);
   const weekMonth = weekDays[3];
+  const weekFullyBooked = !!weekAvailability.data && !weekDays.some(isDateSelectableDate) && !(selectedDate && weekDays.some(d => isoOf(d) === selectedDate));
 
   const getAddonIcon = (iconName: string | null) => {
     if (iconName === "Dog") return Dog;
@@ -1684,7 +1553,7 @@ export function BookingFlow({ service, onClose, preselectedBreedId, preselectedP
   if (step === null) {
     return (
       <div className="fixed inset-0 z-50 bg-background flex items-center justify-center">
-        <TailWagSpinner size={48} label="Fetching your options…" />
+        <ScissorsSpinner size={48} label="Fetching your options…" />
       </div>
     );
   }
@@ -2084,16 +1953,39 @@ export function BookingFlow({ service, onClose, preselectedBreedId, preselectedP
                             {WEEKDAYS_SHORT[i]}
                           </span>
                           <span className="text-lg font-semibold font-body">{d.getDate()}</span>
-                          {selectable && !isSelected && (
-                            <span className="w-1 h-1 rounded-full bg-accent/50" />
-                          )}
-                          {isSelected && (
-                            <span className="w-1 h-1 rounded-full bg-primary-foreground/60" />
-                          )}
+                          {/* Dot = a real free time exists for this service on this date */}
+                          <span className={`w-1 h-1 rounded-full ${!dateHasFreeTimes(d) ? 'bg-transparent' : isSelected ? 'bg-primary-foreground/60' : 'bg-accent/50'}`} />
                         </button>
                       );
                     })}
                   </div>
+
+                  {availabilityFailed && (
+                    <div className="mt-4 flex flex-col items-center gap-2 text-center">
+                      <p className="text-sm text-muted-foreground font-body">We couldn't check our diary just now.</p>
+                      <button onClick={() => weekAvailability.refetch()} className="px-5 py-2.5 rounded-full bg-primary text-primary-foreground text-sm font-semibold font-body active:scale-95 transition">
+                        Try again
+                      </button>
+                    </div>
+                  )}
+                  {weekFullyBooked && (
+                    <div className="mt-4 flex flex-col items-center gap-3 text-center">
+                      <p className="text-sm text-muted-foreground font-body">We're fully booked this week</p>
+                      <button
+                        onClick={handleFindNextAvailable}
+                        disabled={searchingNext}
+                        className="w-full sm:w-auto px-6 py-4 rounded-2xl bg-[#FF6B35] text-white font-heading text-base shadow-lg shadow-[#FF6B35]/30 hover:brightness-110 active:scale-[0.98] transition disabled:opacity-70"
+                      >
+                        {searchingNext ? "Searching for availability…" : "→ Find Next Available Date"}
+                      </button>
+                      {nextSearchError && <p className="text-sm text-destructive max-w-xs">{nextSearchError}</p>}
+                    </div>
+                  )}
+                  {verifyingSlots && !selectedDate && (
+                    <div className="flex justify-center pt-6">
+                      <ScissorsSpinner size={36} label="Checking availability…" />
+                    </div>
+                  )}
 
                   <div className="h-px bg-border/60 my-6" />
 
@@ -2101,9 +1993,9 @@ export function BookingFlow({ service, onClose, preselectedBreedId, preselectedP
                     <div ref={timeSlotsRef}>
                       <h3 className="text-base font-heading text-foreground mb-1">Available times</h3>
                       <p className="text-xs text-muted-foreground font-body mb-4">{formatSelectedDate(selectedDate)}</p>
-                      {verifyingSlots ? (
+                      {availabilityFailed ? null : verifyingSlots ? (
                         <div className="flex justify-center py-8">
-                          <TailWagSpinner size={36} label="Checking availability…" />
+                          <ScissorsSpinner size={36} label="Checking availability…" />
                         </div>
                       ) : (
                         <div className="grid grid-cols-2 gap-2.5">
@@ -2651,7 +2543,7 @@ export function BookingFlow({ service, onClose, preselectedBreedId, preselectedP
                     >
                       {isSubmitting ? (
                         <span className="flex items-center gap-2">
-                          <TailWagSpinner size={20} /> Processing…
+                          <ScissorsSpinner size={20} /> Processing…
                         </span>
                       ) : (
                         appliedVoucher
@@ -2670,7 +2562,7 @@ export function BookingFlow({ service, onClose, preselectedBreedId, preselectedP
                     >
                       {isSubmitting ? (
                         <span className="flex items-center gap-2">
-                          <TailWagSpinner size={20} /> Processing…
+                          <ScissorsSpinner size={20} /> Processing…
                         </span>
                       ) : (
                         appliedVoucher
