@@ -98,29 +98,12 @@ export function BookingEvent({ booking, staffIndex, startHour, durationHours = 1
     try {
       const prevStatus = booking.status;
       const prevFinal = Number(booking.final_charge || 0);
-      const { error: updErr } = await (supabase.from("bookings") as any)
-        .update({
-          status: "Confirmed",
-          final_charge: null,
-          cash_collected: null,
-          card_collected: null,
-          payment_method: null,
-        })
-        .eq("id", booking.id);
-      if (updErr) throw updErr;
-
-      const { error: delErr } = await supabase
-        .from("commission_records")
-        .delete()
-        .eq("booking_id", booking.id);
-      if (delErr) throw delErr;
-
-      await supabase.from("booking_audit_log" as any).insert({
-        booking_id: booking.id,
-        event_type: "status_changed",
-        performed_by: "Admin",
-        note: `Checkout reset (was ${prevStatus}, final charge £${prevFinal.toFixed(2)}). Commission record removed so the appointment can be checked out again.`,
+      // One protected database step: the booking goes back to Confirmed and its
+      // income record is removed together (a browser-side delete is blocked by RLS).
+      const { error: resetErr } = await (supabase.rpc as any)("reset_booking_checkout", {
+        _booking_id: booking.id,
       });
+      if (resetErr) throw resetErr;
 
       logAudit({
         staffId: booking.staff_id,
@@ -131,6 +114,7 @@ export function BookingEvent({ booking, staffIndex, startHour, durationHours = 1
       toast.success("Checkout reset — groomer can check out again");
       queryClient.invalidateQueries({ queryKey: ["bookings"] });
       queryClient.invalidateQueries({ queryKey: ["commission-records"] });
+      queryClient.invalidateQueries({ queryKey: ["groomer-commissions"] });
       queryClient.invalidateQueries({ queryKey: ["booking-audit-log", booking.id] });
       queryClient.invalidateQueries({ queryKey: ["audit-logs"] });
     } catch (e: any) {

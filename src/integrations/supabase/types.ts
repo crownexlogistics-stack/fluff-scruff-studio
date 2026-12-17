@@ -5084,6 +5084,7 @@ export type Database = {
           isSetofReturn: false
         }
       }
+      reset_booking_checkout: { Args: { _booking_id: string }; Returns: number }
       submit_phone_intake: {
         Args: { _attachments: Json; _details: Json; _token: string }
         Returns: undefined
