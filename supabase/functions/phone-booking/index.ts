@@ -278,17 +278,12 @@ function parseDateInput(input: string): string {
 
 interface Window { start: number; end: number }
 
-async function getGroomerWindows(
-  supabase: any,
-  staffId: string,
-  date: string,
-): Promise<Window[]> {
-  const { data: overrides } = await supabase
-    .from("staff_schedule_overrides")
-    .select("start_time, end_time, is_working")
-    .eq("staff_id", staffId)
-    .eq("override_date", date);
+// How many days ahead the availability search looks (asap and next-available).
+const SEARCH_DAYS_AHEAD = 30;
 
+// Opening windows for one groomer on one day, from that day's overrides and
+// the groomer's weekly rota rows for that weekday.
+function getGroomerWindows(overrides: any[], baseSchedule: any[]): Window[] {
   const list = overrides || [];
   const fullDayOff = list.some(
     (o: any) => !o.is_working && !o.start_time && !o.end_time,
@@ -301,14 +296,6 @@ async function getGroomerWindows(
   const manualOpenings = list.filter(
     (o: any) => o.is_working && o.start_time && o.end_time,
   );
-
-  const dbDow = dayOfWeekDb(date);
-  const { data: baseSchedule } = await supabase
-    .from("staff_availability")
-    .select("start_time, end_time, is_available")
-    .eq("staff_id", staffId)
-    .eq("day_of_week", dbDow)
-    .eq("is_available", true);
 
   let windows: Window[] = [];
   if (manualOpenings.length > 0) {
@@ -354,30 +341,16 @@ async function getGroomerWindows(
   return windows;
 }
 
-async function getGroomerBusy(
-  supabase: any,
-  staffId: string,
+// Taken times for one groomer on one day. `bookings` are already that
+// groomer's rows for the day; `migratedForDay` is every old-system booking on
+// the day and is matched to the groomer by name (exact, any case, or
+// first-name prefix).
+function getGroomerBusy(
   staffName: string,
-  date: string,
-): Promise<Window[]> {
+  bookings: any[],
+  migratedForDay: any[],
+): Window[] {
   const busy: Window[] = [];
-
-  const { data: bookings, error: bookingsErr } = await supabase
-    .from("bookings")
-    .select("booking_time, duration_minutes, services(duration_minutes), breeds(duration_minutes), status")
-    .eq("booking_date", date)
-    .eq("staff_id", staffId)
-    .not("status", "in", '("Cancelled","No Show","Refunded")');
-
-  console.log(
-    "Existing bookings for date:",
-    date,
-    "staff:",
-    staffName,
-    "err:",
-    bookingsErr?.message || null,
-    JSON.stringify(bookings),
-  );
 
   for (const b of bookings || []) {
     const start = parseTime(b.booking_time);
@@ -390,32 +363,18 @@ async function getGroomerBusy(
     busy.push({ start, end: start + dur });
   }
 
-  const firstName = staffName.split(" ")[0] || staffName;
-  const { data: migrated, error: migErr } = await supabase
-    .from("migrated_bookings")
-    .select("booking_time, duration_minutes, staff_name, payment_status")
-    .eq("booking_date", date)
-    .not("payment_status", "in", '("Cancelled","Refunded")')
-    .or(`staff_name.eq.${staffName},staff_name.ilike.${staffName},staff_name.ilike.${firstName}%`);
-
-  console.log(
-    "Existing migrated_bookings for date:",
-    date,
-    "staff:",
-    staffName,
-    "err:",
-    migErr?.message || null,
-    JSON.stringify(migrated),
-  );
-
-  for (const mb of migrated || []) {
+  const fullLower = staffName.toLowerCase();
+  const firstLower = (staffName.split(" ")[0] || staffName).toLowerCase();
+  for (const mb of migratedForDay || []) {
     if (!mb.booking_time) continue;
+    const name = String(mb.staff_name || "").toLowerCase();
+    if (!name) continue;
+    if (name !== fullLower && !name.startsWith(firstLower)) continue;
     const start = parseTime(mb.booking_time);
     const dur = Number(mb.duration_minutes || 0) || 90;
     busy.push({ start, end: start + dur });
   }
 
-  console.log(`[getGroomerBusy] ${staffName} busy windows:`, JSON.stringify(busy));
   return busy;
 }
 
@@ -439,57 +398,159 @@ function findSlotsForGroomer(
   return slots;
 }
 
-async function findAvailableSlots(
+// Reads every matching row, a page at a time, and throws on a failed read so
+// the caller answers with its fallback instead of guessing from partial data.
+async function fetchAllRows(build: () => any): Promise<any[]> {
+  const PAGE = 1000;
+  const out: any[] = [];
+  for (let from = 0; ; from += PAGE) {
+    const { data, error } = await build().order("id").range(from, from + PAGE - 1);
+    if (error) throw new Error(error.message);
+    out.push(...(data || []));
+    if (!data || data.length < PAGE) break;
+  }
+  return out;
+}
+
+interface AvailabilityData {
+  staff: any[];
+  servicesByStaff: Map<string, Set<string>>;
+  overrides: Map<string, any[]>; // staffId|date
+  rota: Map<string, any[]>; // staffId|dayOfWeek
+  bookings: Map<string, any[]>; // staffId|date
+  migrated: Map<string, any[]>; // date
+}
+
+function pushTo(map: Map<string, any[]>, key: string, row: any) {
+  const arr = map.get(key);
+  if (arr) arr.push(row);
+  else map.set(key, [row]);
+}
+
+// Loads everything the availability search needs for a whole date range in
+// six queries (staff, then five in parallel), instead of ~10 queries per day.
+async function loadAvailabilityData(
   supabase: any,
-  date: string,
-  duration: number,
-  serviceId: string,
-): Promise<{ time: string; groomer: string; staff_id: string }[]> {
-  // Find groomers who can perform this service.
-  // Rule (mirrors check-availability): if a groomer has rows in staff_services,
-  // they're restricted to those services. If they have NO rows, they can do all.
-  const { data: allStaff } = await supabase
+  fromDate: string,
+  toDate: string,
+): Promise<AvailabilityData> {
+  const data: AvailabilityData = {
+    staff: [],
+    servicesByStaff: new Map(),
+    overrides: new Map(),
+    rota: new Map(),
+    bookings: new Map(),
+    migrated: new Map(),
+  };
+
+  const { data: allStaff, error: staffErr } = await supabase
     .from("staff")
     .select("id, name, is_accepting_bookings, block_new_bookings, employment_end_date")
     .eq("is_accepting_bookings", true)
-    .or("block_new_bookings.is.null,block_new_bookings.eq.false")
-    .or(`employment_end_date.is.null,employment_end_date.gte.${date}`);
+    .or("block_new_bookings.is.null,block_new_bookings.eq.false");
+  if (staffErr) throw new Error(staffErr.message);
+  data.staff = allStaff || [];
+  if (data.staff.length === 0) return data;
 
-  const staffList = allStaff || [];
-  if (staffList.length === 0) return [];
+  const staffIds = data.staff.map((s: any) => s.id);
+  const [assignments, overrides, rota, bookings, migrated] = await Promise.all([
+    fetchAllRows(() =>
+      supabase.from("staff_services").select("staff_id, service_id").in("staff_id", staffIds)
+    ),
+    fetchAllRows(() =>
+      supabase
+        .from("staff_schedule_overrides")
+        .select("staff_id, override_date, start_time, end_time, is_working")
+        .in("staff_id", staffIds)
+        .gte("override_date", fromDate)
+        .lte("override_date", toDate)
+    ),
+    fetchAllRows(() =>
+      supabase
+        .from("staff_availability")
+        .select("staff_id, day_of_week, start_time, end_time, is_available")
+        .in("staff_id", staffIds)
+        .eq("is_available", true)
+    ),
+    fetchAllRows(() =>
+      supabase
+        .from("bookings")
+        .select(
+          "staff_id, booking_date, booking_time, duration_minutes, services(duration_minutes), breeds(duration_minutes), status",
+        )
+        .in("staff_id", staffIds)
+        .gte("booking_date", fromDate)
+        .lte("booking_date", toDate)
+        .not("status", "in", '("Cancelled","No Show","Refunded")')
+    ),
+    fetchAllRows(() =>
+      supabase
+        .from("migrated_bookings")
+        .select("booking_date, booking_time, duration_minutes, staff_name, payment_status")
+        .gte("booking_date", fromDate)
+        .lte("booking_date", toDate)
+        .not("payment_status", "in", '("Cancelled","Refunded")')
+    ),
+  ]);
 
-  const staffIds = staffList.map((s: any) => s.id);
-  const { data: assignments } = await supabase
-    .from("staff_services")
-    .select("staff_id, service_id")
-    .in("staff_id", staffIds);
-
-  const assignmentsByStaff = new Map<string, Set<string>>();
-  for (const a of assignments || []) {
-    if (!assignmentsByStaff.has(a.staff_id)) {
-      assignmentsByStaff.set(a.staff_id, new Set());
-    }
-    assignmentsByStaff.get(a.staff_id)!.add(a.service_id);
+  for (const a of assignments) {
+    if (!data.servicesByStaff.has(a.staff_id)) data.servicesByStaff.set(a.staff_id, new Set());
+    data.servicesByStaff.get(a.staff_id)!.add(a.service_id);
   }
+  for (const o of overrides) pushTo(data.overrides, `${o.staff_id}|${o.override_date}`, o);
+  for (const r of rota) pushTo(data.rota, `${r.staff_id}|${r.day_of_week}`, r);
+  for (const b of bookings) pushTo(data.bookings, `${b.staff_id}|${b.booking_date}`, b);
+  for (const m of migrated) pushTo(data.migrated, String(m.booking_date), m);
 
-  const eligible = staffList.filter((s: any) => {
-    const set = assignmentsByStaff.get(s.id);
+  console.log(
+    `[loadAvailabilityData] ${fromDate}..${toDate}: staff=${data.staff.length} overrides=${overrides.length} rota=${rota.length} bookings=${bookings.length} migrated=${migrated.length}`,
+  );
+  return data;
+}
+
+// Free slots for one day, worked out in memory from the preloaded data.
+function findAvailableSlots(
+  data: AvailabilityData,
+  date: string,
+  duration: number,
+  serviceId: string,
+): { time: string; groomer: string; staff_id: string }[] {
+  // The salon only opens Tuesday to Saturday.
+  if (!OPEN_DOW.includes(dowFromIso(date))) return [];
+
+  // Rule (mirrors check-availability): if a groomer has rows in staff_services,
+  // they're restricted to those services. If they have NO rows, they can do all.
+  const eligible = data.staff.filter((s: any) => {
+    if (s.employment_end_date && String(s.employment_end_date) < date) return false;
+    const set = data.servicesByStaff.get(s.id);
     if (!set || set.size === 0) return true; // legacy: can do all
     return set.has(serviceId);
   });
 
+  const dbDow = dayOfWeekDb(date);
   const result: { time: string; groomer: string; staff_id: string }[] = [];
+  const summary: string[] = [];
   for (const g of eligible) {
-    console.log("[findAvailableSlots] checking groomer:", g.name, g.id);
-    const windows = await getGroomerWindows(supabase, g.id, date);
-    if (windows.length === 0) continue;
-    const busy = await getGroomerBusy(supabase, g.id, g.name, date);
+    const windows = getGroomerWindows(
+      data.overrides.get(`${g.id}|${date}`) || [],
+      data.rota.get(`${g.id}|${dbDow}`) || [],
+    );
+    if (windows.length === 0) {
+      summary.push(`${g.name}: off`);
+      continue;
+    }
+    const busy = getGroomerBusy(
+      g.name,
+      data.bookings.get(`${g.id}|${date}`) || [],
+      data.migrated.get(date) || [],
+    );
     const slots = findSlotsForGroomer(windows, busy, duration);
-    console.log(`[findAvailableSlots] ${g.name}: ${slots.length} slots`);
+    summary.push(`${g.name}: ${busy.length} busy, ${slots.length} slots`);
     for (const s of slots) {
       result.push({ time: fmtTime(s), groomer: g.name.split(" ")[0], staff_id: g.id });
     }
   }
+  console.log(`[findAvailableSlots] ${date} → ${summary.join("; ") || "no eligible groomers"}`);
 
   result.sort((a, b) => parseTime(a.time) - parseTime(b.time));
   return result;
@@ -733,13 +794,18 @@ Deno.serve(async (req) => {
         const formatSlots = (arr: { time: string; groomer: string }[]) =>
           arr.slice(0, 10).map((s) => ({ time: s.time, groomerName: s.groomer }));
 
-        // ── ASAP: scan today → today+14, Tue–Sat only, return first day with slots ──
+        // ── ASAP: scan today → today+30, Tue–Sat only, return first day with slots ──
         if (date === "asap") {
           const todayIso = londonTodayIso();
-          for (let i = 0; i <= 14; i++) {
+          const data = await loadAvailabilityData(
+            supabase,
+            todayIso,
+            addDaysIso(todayIso, SEARCH_DAYS_AHEAD),
+          );
+          for (let i = 0; i <= SEARCH_DAYS_AHEAD; i++) {
             const candidate = addDaysIso(todayIso, i);
             if (!OPEN_DOW.includes(dowFromIso(candidate))) continue;
-            const s = await findAvailableSlots(supabase, candidate, duration, service.id);
+            const s = findAvailableSlots(data, candidate, duration, service.id);
             if (s.length > 0) {
               console.log("[check_availability] ASAP match:", candidate, s.length, "slots");
               return json({
@@ -751,15 +817,21 @@ Deno.serve(async (req) => {
               });
             }
           }
-          console.log("[check_availability] ASAP: no slots in next 14 days");
+          console.log(`[check_availability] ASAP: no slots in next ${SEARCH_DAYS_AHEAD} days`);
           return json({
             available: false,
             searched_from: "asap",
-            message: "No availability in the next 14 days. Please call 01708 606655.",
+            message: `No availability in the next ${SEARCH_DAYS_AHEAD} days. Please call 01708 606655.`,
           });
         }
 
-        const slots = await findAvailableSlots(supabase, date, duration, service.id);
+        // One bulk load covers the requested day and the next-available search.
+        const data = await loadAvailabilityData(
+          supabase,
+          date,
+          nextDate(date, SEARCH_DAYS_AHEAD),
+        );
+        const slots = findAvailableSlots(data, date, duration, service.id);
         console.log("[check_availability] final slots found:", slots.length, slots.slice(0, 5));
 
         if (slots.length > 0) {
@@ -776,10 +848,10 @@ Deno.serve(async (req) => {
         // in the same tool call.
         let nextAvailDate: string | null = null;
         let nextAvailSlots: { time: string; groomer: string }[] = [];
-        for (let i = 1; i <= 14; i++) {
+        for (let i = 1; i <= SEARCH_DAYS_AHEAD; i++) {
           const candidate = nextDate(date, i);
           if (!OPEN_DOW.includes(dowFromIso(candidate))) continue;
-          const s = await findAvailableSlots(supabase, candidate, duration, service.id);
+          const s = findAvailableSlots(data, candidate, duration, service.id);
           if (s.length > 0) {
             nextAvailDate = candidate;
             nextAvailSlots = s;
