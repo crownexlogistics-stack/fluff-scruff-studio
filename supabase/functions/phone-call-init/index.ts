@@ -22,7 +22,7 @@ const FALLBACK_SERVICES = [
 ];
 
 const DAY_NAMES = ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"];
-const OPEN_DOW = [2, 3, 4, 5, 6]; // Tue-Sat
+const OPEN_DOW = [1, 2, 3, 4, 5, 6]; // Mon-Sat
 const MONTH_NAMES = [
   "January", "February", "March", "April", "May", "June",
   "July", "August", "September", "October", "November", "December",
@@ -68,7 +68,7 @@ function humanReadableFromIso(iso: string): string {
 function dateVars(): Vars {
   const today = londonTodayIso();
   const tomorrow = addDaysIso(today, 1);
-  // Rolling list of the next 7 open days (Tue-Sat only) starting from tomorrow.
+  // Rolling list of the next 7 open days (Mon-Sat only) starting from tomorrow.
   const open: string[] = [];
   let offset = 1;
   while (open.length < 7 && offset < 30) {

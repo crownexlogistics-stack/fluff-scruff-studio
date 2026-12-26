@@ -1,4 +1,5 @@
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
+import { OPEN_DOW, findSlotsForGroomer } from "./availabilityHours.ts";
 
 const corsHeaders = {
   "Access-Control-Allow-Origin": "*",
@@ -12,10 +13,6 @@ const json = (body: unknown, status = 200) =>
     status,
     headers: { ...corsHeaders, "Content-Type": "application/json" },
   });
-
-const SALON_OPEN = 9 * 60;   // 09:00
-const SALON_CLOSE = 18 * 60; // 18:00
-const SLOT_STEP = 30;        // minutes
 
 function parseTime(t: string): number {
   const [h, m] = (t || "00:00").split(":");
@@ -47,7 +44,6 @@ function normalizePhone(raw: string): string {
 }
 
 const DAY_NAMES = ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"];
-const OPEN_DOW = [2, 3, 4, 5, 6]; // Tue-Sat
 const MONTH_NAMES = [
   "January", "February", "March", "April", "May", "June",
   "July", "August", "September", "October", "November", "December",
@@ -102,12 +98,12 @@ function buildDateResponse() {
 
   const next_week: { day: string; date: string; human_readable: string }[] = [];
   const daysToNextSunday = 7 - todayDow;
-  for (let offset = 2; offset <= 6; offset++) {
+  for (let offset = 1; offset <= 6; offset++) {
     const iso = addDaysIso(today, daysToNextSunday + offset);
     next_week.push(dayEntry(iso));
   }
 
-  // Rolling list of the next 7 open days (Tue-Sat only) starting from tomorrow.
+  // Rolling list of the next 7 open days (Mon-Sat only) starting from tomorrow.
   const next_open_days: { day: string; date: string; human_readable: string }[] = [];
   let offset = 1;
   while (next_open_days.length < 7 && offset < 30) {
@@ -378,25 +374,6 @@ function getGroomerBusy(
   return busy;
 }
 
-function findSlotsForGroomer(
-  windows: Window[],
-  busy: Window[],
-  duration: number,
-): number[] {
-  const slots: number[] = [];
-  for (const w of windows) {
-    let t = Math.max(w.start, SALON_OPEN);
-    // align to next SLOT_STEP boundary
-    if (t % SLOT_STEP !== 0) t += SLOT_STEP - (t % SLOT_STEP);
-    while (t + duration <= w.end && t + duration <= SALON_CLOSE) {
-      const slotEnd = t + duration;
-      const conflict = busy.some((b) => t < b.end && slotEnd > b.start);
-      if (!conflict) slots.push(t);
-      t += SLOT_STEP;
-    }
-  }
-  return slots;
-}
 
 // Reads every matching row, a page at a time, and throws on a failed read so
 // the caller answers with its fallback instead of guessing from partial data.
@@ -515,7 +492,7 @@ function findAvailableSlots(
   duration: number,
   serviceId: string,
 ): { time: string; groomer: string; staff_id: string }[] {
-  // The salon only opens Tuesday to Saturday.
+  // The salon only opens Monday to Saturday.
   if (!OPEN_DOW.includes(dowFromIso(date))) return [];
 
   // Rule (mirrors check-availability): if a groomer has rows in staff_services,
@@ -677,7 +654,7 @@ Deno.serve(async (req) => {
         }
         const next_week: { day: string; date: string; human_readable: string }[] = [];
         const toNextSun = 7 - dow;
-        for (let off = 2; off <= 6; off++) {
+        for (let off = 1; off <= 6; off++) {
           const dt = new Date(Date.UTC(yy, mm - 1, dd));
           dt.setUTCDate(dt.getUTCDate() + toNextSun + off);
           const iso = dt.toISOString().slice(0, 10);
@@ -794,7 +771,7 @@ Deno.serve(async (req) => {
         const formatSlots = (arr: { time: string; groomer: string }[]) =>
           arr.slice(0, 10).map((s) => ({ time: s.time, groomerName: s.groomer }));
 
-        // ── ASAP: scan today → today+30, Tue–Sat only, return first day with slots ──
+        // ── ASAP: scan today → today+30, Mon–Sat only, return first day with slots ──
         if (date === "asap") {
           const todayIso = londonTodayIso();
           const data = await loadAvailabilityData(
