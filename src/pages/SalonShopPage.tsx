@@ -1,3 +1,4 @@
+import { CustomerMenu } from "@/components/CustomerMenu";
 import { useEffect, useMemo } from "react";
 import { Link, useLocation, useNavigate, useSearchParams } from "react-router-dom";
 import { SearchX, ShoppingBag } from "lucide-react";
@@ -93,7 +94,10 @@ export default function SalonShopPage() {
               <p className="font-body text-[10px] uppercase tracking-[0.2em] text-muted-foreground">Grooming Studio</p>
             </div>
           </Link>
+          <div className="flex items-center gap-3">
           <button type="button" onClick={() => navigate("/book")} className={`${BOOK} px-6 py-2.5 text-sm`}>Book Now</button>
+            <CustomerMenu />
+          </div>
         </div>
       </nav>
 

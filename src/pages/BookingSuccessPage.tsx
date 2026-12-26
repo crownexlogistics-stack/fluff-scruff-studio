@@ -1,3 +1,4 @@
+import { CustomerMenu } from "@/components/CustomerMenu";
 import { useState, useEffect, useRef, useMemo } from "react";
 import { useSearchParams, useNavigate } from "react-router-dom";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
@@ -316,6 +317,7 @@ export default function BookingSuccessPage() {
             <ArrowLeft className="h-5 w-5" />
           </button>
           <img src={logo} alt="Fluff & Scruff" className="h-10 w-auto" />
+          <div className="ml-auto"><CustomerMenu /></div>
         </div>
       </nav>
 

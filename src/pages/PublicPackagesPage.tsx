@@ -1,3 +1,4 @@
+import { CustomerMenu } from "@/components/CustomerMenu";
 import { Link, useNavigate } from "react-router-dom";
 import { Phone, MessageCircle, ChevronRight, Check, Instagram, Facebook, Package } from "lucide-react";
 import { motion } from "framer-motion";
@@ -100,6 +101,7 @@ export default function PublicPackagesPage() {
               <p className="font-body text-[10px] uppercase tracking-[0.2em] text-muted-foreground">Grooming Studio</p>
             </div>
           </Link>
+          <div className="flex items-center gap-3">
           <button
             onClick={() => navigate("/book")}
             className="text-primary-foreground font-bold font-body text-sm px-6 py-2.5 bg-accent hover:bg-accent/90 transition-all active:scale-[0.96]"
@@ -107,6 +109,8 @@ export default function PublicPackagesPage() {
           >
             Book Now
           </button>
+            <CustomerMenu />
+          </div>
         </div>
       </nav>
 

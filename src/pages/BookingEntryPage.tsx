@@ -1,3 +1,4 @@
+import { CustomerMenu } from "@/components/CustomerMenu";
 import { useState, useEffect } from "react";
 import { useNavigate, useSearchParams } from "react-router-dom";
 import { useAuth } from "@/hooks/useAuth";
@@ -297,6 +298,7 @@ const BookingEntryPage = () => {
                   <LogIn className="h-4 w-4" /><span>Sign In</span>
                 </button>
               )}
+              <CustomerMenu />
             </div>
           </div>
         </nav>
@@ -329,6 +331,7 @@ const BookingEntryPage = () => {
                 <LogIn className="h-4 w-4" /><span>Sign In</span>
               </button>
             )}
+            <CustomerMenu />
           </div>
         </div>
       </nav>

@@ -1,3 +1,4 @@
+import { CustomerMenu } from "@/components/CustomerMenu";
 import { useState, useEffect, useRef } from "react";
 import { motion } from "framer-motion";
 import { Button } from "@/components/ui/button";
@@ -256,6 +257,13 @@ export default function AcademyPage() {
           </Link>
         </div>
       )}
+
+      <nav className="sticky top-0 z-50 border-b border-border/10 bg-background">
+        <div className="mx-auto flex h-16 max-w-6xl items-center justify-between px-4 sm:px-6">
+          <Link to="/" className="font-heading text-foreground">Fluff &amp; Scruff</Link>
+          <CustomerMenu />
+        </div>
+      </nav>
 
       {/* ── HERO ── */}
       <section className="relative overflow-hidden py-20 md:py-32">

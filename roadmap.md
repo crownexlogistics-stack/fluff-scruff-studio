@@ -37,3 +37,6 @@
 - [x] Shop phase 3 part A3: anonymous customer search notes and admin "Customer searches" tab (built and tested; not published).
 - [x] Shop phase 3 part B: homepage teaser built and phone-tested; not published.
 - [x] Shop phase 3 part C: Shop link in the homepage hamburger menu built and phone-tested; not published.
+
+- [x] Share the customer menu across public top bars and anchor its portal to the viewport.
+- [x] Verify scrolled phone/desktop pages, closing, navigation and scroll release; not published.

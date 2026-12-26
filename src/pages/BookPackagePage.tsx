@@ -1,3 +1,4 @@
+import { CustomerMenu } from "@/components/CustomerMenu";
 import { useState, useMemo, useCallback, useEffect } from "react";
 import { useNavigate, Link } from "react-router-dom";
 import { useQuery } from "@tanstack/react-query";
@@ -540,7 +541,7 @@ export default function BookPackagePage() {
               <img src={logo} alt="Fluff & Scruff" className="h-10 w-auto" />
             </Link>
           </div>
-          <span className="font-body text-xs text-muted-foreground">Package Booking</span>
+          <div className="flex items-center gap-3"><span className="font-body text-xs text-muted-foreground">Package Booking</span><CustomerMenu /></div>
         </div>
       </nav>
 

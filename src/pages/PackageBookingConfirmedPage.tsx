@@ -1,3 +1,4 @@
+import { CustomerMenu } from "@/components/CustomerMenu";
 import { useEffect, useRef, useState } from "react";
 import { useSearchParams, useNavigate, Link } from "react-router-dom";
 import { useQuery } from "@tanstack/react-query";
@@ -110,10 +111,11 @@ export default function PackageBookingConfirmedPage() {
   return (
     <div className="min-h-screen bg-background">
       <nav className="sticky top-0 z-50 bg-background border-b border-border/10">
-        <div className="max-w-3xl mx-auto px-4 sm:px-6 flex items-center h-16">
+        <div className="max-w-3xl mx-auto px-4 sm:px-6 flex items-center justify-between h-16">
           <Link to="/" className="flex items-center gap-2">
             <img src={logo} alt="Fluff & Scruff" className="h-10 w-auto" />
           </Link>
+          <CustomerMenu />
         </div>
       </nav>
 

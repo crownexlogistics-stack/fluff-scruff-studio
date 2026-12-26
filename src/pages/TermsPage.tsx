@@ -1,3 +1,4 @@
+import { CustomerMenu } from "@/components/CustomerMenu";
 import { useNavigate } from "react-router-dom";
 import { ArrowLeft } from "lucide-react";
 import { useQuery } from "@tanstack/react-query";
@@ -27,6 +28,7 @@ const TermsPage = () => {
           <a href="/" className="cursor-pointer">
             <img src={logo} alt="Fluff & Scruff" className="h-12 sm:h-14 w-auto" />
           </a>
+          <div className="flex items-center gap-3">
           <button
             onClick={() => navigate(-1)}
             className="flex items-center gap-2 text-sm font-medium text-muted-foreground hover:text-foreground transition-colors"
@@ -34,6 +36,8 @@ const TermsPage = () => {
             <ArrowLeft className="h-4 w-4" />
             Back
           </button>
+            <CustomerMenu />
+          </div>
         </div>
       </nav>
 
