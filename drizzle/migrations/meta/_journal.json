@@ -78,6 +78,13 @@
       "when": 1798293047522,
       "tag": "0010_shop_phase3_public_catalogue",
       "breakpoints": true
+    },
+    {
+      "idx": 11,
+      "version": "7",
+      "when": 1798293762426,
+      "tag": "0011_shop_phase3_a2_departments",
+      "breakpoints": true
     }
   ]
 }

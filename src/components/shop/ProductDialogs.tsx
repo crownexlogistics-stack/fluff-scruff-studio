@@ -12,6 +12,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 import { toast } from "sonner";
 import { ImagePlus, PawPrint, Trash2 } from "lucide-react";
 import { ADJUST_REASONS, gbp, londonDate } from "@/lib/shop";
+import { useWebsiteDetails, WebsiteDetailsFields } from "./WebsiteDetails";
 import { PHOTO_BUCKET, ShopProduct, shopError, shrinkPhoto, useRefreshShop, useShopGroomers } from "./shopData";
 
 type Close = { onClose: () => void };
@@ -22,6 +23,7 @@ export function ProductDialog({ product, onClose }: { product: ShopProduct | nul
   const [file, setFile] = useState<File | null>(null);
   const [preview, setPreview] = useState<string | null>(null);
   const [removePhoto, setRemovePhoto] = useState(false);
+  const web = useWebsiteDetails(product);
 
   useEffect(() => {
     setF(product
@@ -49,6 +51,7 @@ export function ProductDialog({ product, onClose }: { product: ShopProduct | nul
         _cost_price: prices.data.cost, _low_stock_threshold: f.threshold, _opening_stock: product ? 0 : f.opening,
       });
       if (error) throw error;
+      await web.save(id);
       const old = product?.photo_path ?? null;
       if (file) {
         const path = `${id}/${Date.now()}.jpg`;
@@ -97,6 +100,7 @@ export function ProductDialog({ product, onClose }: { product: ShopProduct | nul
             {!product && <div className="space-y-1.5"><Label htmlFor="shop-opening">Stock now</Label><NumericInput id="shop-opening" allowDecimals={false} value={f.opening} onValueChange={(v) => setF({ ...f, opening: v })} /></div>}
           </div>
           <p className="text-sm text-muted-foreground">Profit per item: <span className="font-semibold text-foreground">{gbp(Number(f.price) - Number(f.cost))}</span></p>
+          <WebsiteDetailsFields {...web} />
           <DialogFooter>
             <Button type="button" variant="outline" onClick={onClose}>Cancel</Button>
             <Button type="submit" disabled={save.isPending}>{save.isPending ? "Saving…" : product ? "Save changes" : "Add product"}</Button>

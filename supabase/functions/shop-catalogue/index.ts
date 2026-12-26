@@ -1,7 +1,7 @@
 // Public, read-only catalogue for the website shop page. The only public door into the Shop.
 import { createClient } from "npm:@supabase/supabase-js@2";
 import { corsHeaders } from "npm:@supabase/supabase-js@2/cors";
-import { toPublicProducts, type CatalogueRow } from "../_shared/shopCatalogue.ts";
+import { publicDepartments, toPublicProducts, type CatalogueRow } from "../_shared/shopCatalogue.ts";
 
 const PHOTO_BUCKET = "shop-products";
 const PHOTO_LINK_SECONDS = 3600;
@@ -18,7 +18,7 @@ Deno.serve(async (req) => {
   try {
     const supabase = createClient(Deno.env.get("SUPABASE_URL")!, Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!);
 
-    const { data, error } = await supabase.rpc("shop_public_catalogue");
+    const { data, error } = await supabase.rpc("shop_public_catalogue_v2");
     if (error) throw error;
     const rows = (data ?? []) as CatalogueRow[];
 
@@ -34,10 +34,10 @@ Deno.serve(async (req) => {
       });
     }
 
-    return json({ products: toPublicProducts(rows, urls) });
+    return json({ products: toPublicProducts(rows, urls), departments: publicDepartments(rows) });
   } catch (e) {
     console.error("shop-catalogue failed:", e instanceof Error ? e.message : "unknown error");
     // The page shows its friendly empty state rather than an error.
-    return json({ products: [], unavailable: true });
+    return json({ products: [], departments: [], unavailable: true });
   }
 });

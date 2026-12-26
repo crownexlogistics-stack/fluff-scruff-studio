@@ -4196,6 +4196,34 @@ export type Database = {
           },
         ]
       }
+      shop_departments: {
+        Row: {
+          created_at: string
+          id: string
+          is_hidden: boolean
+          name: string
+          sort_order: number
+          updated_at: string
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          id?: string
+          is_hidden?: boolean
+          name: string
+          sort_order?: number
+          updated_at?: string
+        }
+        Update: {
+          created_at?: string
+          id?: string
+          is_hidden?: boolean
+          name?: string
+          sort_order?: number
+          updated_at?: string
+        }
+        Relationships: []
+      }
       shop_product_costs: {
         Row: {
           cost_price: number
@@ -4226,8 +4254,11 @@ export type Database = {
       shop_products: {
         Row: {
           created_at: string
+          department_id: string | null
+          description: string | null
           id: string
           is_archived: boolean
+          keywords: string | null
           low_stock_threshold: number
           name: string
           photo_path: string | null
@@ -4239,8 +4270,11 @@ export type Database = {
         ComputedFields: never
         Insert: {
           created_at?: string
+          department_id?: string | null
+          description?: string | null
           id?: string
           is_archived?: boolean
+          keywords?: string | null
           low_stock_threshold?: number
           name: string
           photo_path?: string | null
@@ -4251,8 +4285,11 @@ export type Database = {
         }
         Update: {
           created_at?: string
+          department_id?: string | null
+          description?: string | null
           id?: string
           is_archived?: boolean
+          keywords?: string | null
           low_stock_threshold?: number
           name?: string
           photo_path?: string | null
@@ -4261,7 +4298,15 @@ export type Database = {
           show_on_website?: boolean
           updated_at?: string
         }
-        Relationships: []
+        Relationships: [
+          {
+            foreignKeyName: "shop_products_department_id_fkey"
+            columns: ["department_id"]
+            isOneToOne: false
+            referencedRelation: "shop_departments"
+            referencedColumns: ["id"]
+          },
+        ]
       }
       shop_restocks: {
         Row: {
@@ -5354,6 +5399,20 @@ export type Database = {
         Args: Record<PropertyKey, never>
         Returns: {
           in_stock: boolean
+          name: string
+          photo_path: string
+          shelf_price: number
+          short_name: string
+        }[]
+      }
+      shop_public_catalogue_v2: {
+        Args: Record<PropertyKey, never>
+        Returns: {
+          department: string
+          department_order: number
+          description: string
+          in_stock: boolean
+          keywords: string
           name: string
           photo_path: string
           shelf_price: number
