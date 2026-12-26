@@ -1,12 +1,13 @@
 import {
   Brain, GraduationCap,
-  Dog, Users, Calendar, LayoutDashboard, Crown,
-  UserPlus, CalendarClock, ChevronDown, Megaphone,
+  Dog, Calendar, LayoutDashboard, Crown,
+  UserPlus, CalendarClock, ChevronDown,
   UsersRound, BarChart3, Mail,
   LogOut, Sparkles, Scissors, AlertTriangle, ShieldCheck, BookOpen,
   Inbox, FileText, Ticket, PoundSterling, Bug, Activity, ArrowRightLeft,
-  PawPrint, Bot, MessageSquare, PhoneForwarded, Settings, Search, Phone,
+  PawPrint, MessageSquare, PhoneForwarded, Settings, Search, Phone,
   BookOpen as HistoryBook, ShoppingCart, Package, HeartPulse, Ban, Gift,
+  type LucideIcon,
 } from "lucide-react";
 import logo from "@/assets/logo-transparent.png";
 import { useNewErrorReportsCount } from "@/hooks/useNewErrorReportsCount";
@@ -38,67 +39,109 @@ import {
   CollapsibleTrigger,
 } from "@/components/ui/collapsible";
 
-const mainNavItems = [
-  { title: "Dashboard", url: "/admin", icon: LayoutDashboard },
-  { title: "Bookings", url: "/bookings", icon: Calendar },
-  { title: "Package Deals", url: "/admin/packages", icon: Package },
-  { title: "Package Health", url: "/admin/packages/health", icon: HeartPulse },
-  { title: "Finance", url: "/finance", icon: PoundSterling },
-  { title: "Messages", url: "/messages", icon: Inbox },
-  { title: "Shared Inbox", url: "/admin/inbox", icon: Mail },
-  { title: "AI Inbox", url: "/ai-inbox", icon: PhoneForwarded },
-  { title: "Specialty Grooming", url: "/specialty-grooming", icon: Scissors },
-  { title: "Phone Intakes", url: "/phone-intakes", icon: Phone },
-  { title: "Services", url: "/services", icon: Scissors },
-  { title: "Add-Ons", url: "/add-ons", icon: Sparkles },
-  { title: "Gift Vouchers", url: "/gift-vouchers", icon: Gift },
-  { title: "Shop", url: "/shop", icon: ShoppingCart },
-  { title: "Blacklist", url: "/blacklist", icon: Ban },
-];
+type SidebarRole = "director" | "manager";
+type BadgeKind = "messages" | "aiInbox" | "purchase" | "errors" | "academy";
+type NavTone = "orange" | "green" | "blue" | "purple" | "teal" | "grey";
 
-const directorNavItems = [
-  { title: "Breeds", url: "/breeds", icon: Dog },
-];
+type NavItem = {
+  title: string;
+  url: string;
+  icon: LucideIcon;
+  roles?: SidebarRole[];
+  badge?: BadgeKind;
+};
 
-const hrSubItems = [
-  { title: "Manage Staff", url: "/staff", icon: UserPlus },
-  { title: "Purchase Orders", url: "/purchase-orders", icon: ShoppingCart },
-  { title: "Booking Priority", url: "/staff/priority", icon: Crown },
-  { title: "Work Schedule", url: "/staff/schedule", icon: CalendarClock },
-  { title: "Placements", url: "/placements", icon: GraduationCap },
-  { title: "Incident Reports", url: "/staff/incidents", icon: AlertTriangle },
-  { title: "Risk Assessments", url: "/staff/risk-assessments", icon: ShieldCheck },
-  { title: "Room Rules", url: "/staff/rules", icon: BookOpen },
-];
+type NavGroup = {
+  label: string;
+  tone: NavTone;
+  items: NavItem[];
+  collapsible?: boolean;
+};
 
-const marketingSubItems = [
-  { title: "Customers", url: "/marketing/customers", icon: UsersRound },
-  { title: "Booking Analytics", url: "/marketing/analytics", icon: BarChart3 },
-  { title: "Coupons", url: "/admin/coupons", icon: Ticket },
-  { title: "Email Marketing", url: "/marketing/email", icon: Mail },
-  { title: "SMS Marketing", url: "/marketing/sms", icon: MessageSquare },
-];
-
-const scruffSubItems = [
-  { title: "Conversations", url: "/admin/scruff/conversations", icon: MessageSquare },
-  { title: "Handoffs", url: "/admin/scruff/handoffs", icon: PhoneForwarded },
-  { title: "Settings", url: "/admin/scruff/settings", icon: Settings },
-];
-
-const aiReceptionistSubItems = [
-  { title: "Control Panel", url: "/admin/ai-receptionist", icon: Phone },
-];
-
-const directorOnlyItems = [
-  { title: "Users", url: "/admin/users", icon: Crown },
-  { title: "Terms & Conditions", url: "/admin/terms", icon: FileText },
-  { title: "Activity Log", url: "/admin/activity-log", icon: Activity },
-  { title: "Duplicate Report", url: "/admin/duplicate-report", icon: Search },
-  { title: "Error Reports", url: "/admin/error-reports", icon: Bug },
-  { title: "System Health", url: "/admin/health", icon: Activity },
-  { title: "Tests", url: "/admin/tests", icon: Activity },
-  { title: "Wix Migration", url: "/admin/migration", icon: ArrowRightLeft },
-  { title: "Historical Data", url: "/admin/historical", icon: HistoryBook },
+const navGroups: NavGroup[] = [
+  {
+    label: "TODAY",
+    tone: "orange",
+    items: [
+      { title: "Dashboard", url: "/admin", icon: LayoutDashboard },
+      { title: "Bookings", url: "/bookings", icon: Calendar },
+      { title: "Messages", url: "/messages", icon: Inbox, badge: "messages" },
+      { title: "Shared Inbox", url: "/admin/inbox", icon: Mail },
+      { title: "AI Inbox", url: "/ai-inbox", icon: PhoneForwarded, badge: "aiInbox" },
+      { title: "Phone Intakes", url: "/phone-intakes", icon: Phone },
+      { title: "Specialty Grooming", url: "/specialty-grooming", icon: Scissors },
+    ],
+  },
+  {
+    label: "SALES & MONEY",
+    tone: "green",
+    items: [
+      { title: "Finance", url: "/finance", icon: PoundSterling },
+      { title: "Services", url: "/services", icon: Scissors },
+      { title: "Add-Ons", url: "/add-ons", icon: Sparkles },
+      { title: "Package Deals", url: "/admin/packages", icon: Package },
+      { title: "Package Health", url: "/admin/packages/health", icon: HeartPulse },
+      { title: "Gift Vouchers", url: "/gift-vouchers", icon: Gift },
+      { title: "Shop", url: "/shop", icon: ShoppingCart },
+      { title: "Breeds", url: "/breeds", icon: Dog, roles: ["director"] },
+    ],
+  },
+  {
+    label: "MARKETING & CUSTOMERS",
+    tone: "blue",
+    collapsible: true,
+    items: [
+      { title: "Customers", url: "/marketing/customers", icon: UsersRound },
+      { title: "Blacklist", url: "/blacklist", icon: Ban },
+      { title: "Coupons", url: "/admin/coupons", icon: Ticket },
+      { title: "Email Marketing", url: "/marketing/email", icon: Mail },
+      { title: "SMS Marketing", url: "/marketing/sms", icon: MessageSquare },
+      { title: "Booking Analytics", url: "/marketing/analytics", icon: BarChart3 },
+      { title: "Enquiries", url: "/admin/academy", icon: GraduationCap, roles: ["director", "manager"], badge: "academy" },
+    ],
+  },
+  {
+    label: "TEAM",
+    tone: "purple",
+    collapsible: true,
+    items: [
+      { title: "Manage Staff", url: "/staff", icon: UserPlus },
+      { title: "Booking Priority", url: "/staff/priority", icon: Crown },
+      { title: "Work Schedule", url: "/staff/schedule", icon: CalendarClock },
+      { title: "Placements", url: "/placements", icon: GraduationCap },
+      { title: "Purchase Orders", url: "/purchase-orders", icon: ShoppingCart, badge: "purchase" },
+      { title: "Incident Reports", url: "/staff/incidents", icon: AlertTriangle },
+      { title: "Risk Assessments", url: "/staff/risk-assessments", icon: ShieldCheck },
+      { title: "Room Rules", url: "/staff/rules", icon: BookOpen },
+    ],
+  },
+  {
+    label: "AI",
+    tone: "teal",
+    collapsible: true,
+    items: [
+      { title: "Conversations", url: "/admin/scruff/conversations", icon: MessageSquare },
+      { title: "Handoffs", url: "/admin/scruff/handoffs", icon: PhoneForwarded },
+      { title: "Settings", url: "/admin/scruff/settings", icon: Settings },
+      { title: "Control Panel", url: "/admin/ai-receptionist", icon: Phone, roles: ["director"] },
+      { title: "Director Assistant", url: "/admin/director-assistant", icon: Brain, roles: ["director"] },
+    ],
+  },
+  {
+    label: "SYSTEM",
+    tone: "grey",
+    items: [
+      { title: "Users", url: "/admin/users", icon: Crown, roles: ["director"] },
+      { title: "Terms & Conditions", url: "/admin/terms", icon: FileText, roles: ["director"] },
+      { title: "Activity Log", url: "/admin/activity-log", icon: Activity, roles: ["director"] },
+      { title: "Duplicate Report", url: "/admin/duplicate-report", icon: Search, roles: ["director"] },
+      { title: "Error Reports", url: "/admin/error-reports", icon: Bug, roles: ["director"], badge: "errors" },
+      { title: "System Health", url: "/admin/health", icon: Activity, roles: ["director"] },
+      { title: "Tests", url: "/admin/tests", icon: Activity, roles: ["director"] },
+      { title: "Wix Migration", url: "/admin/migration", icon: ArrowRightLeft, roles: ["director"] },
+      { title: "Historical Data", url: "/admin/historical", icon: HistoryBook, roles: ["director"] },
+    ],
+  },
 ];
 
 export function AppSidebar() {
@@ -112,6 +155,50 @@ export function AppSidebar() {
   const { hasCustomerBookings } = useStaffIsCustomer(user?.email ?? undefined);
   const urgentPurchaseCount = useUrgentPurchaseRequests();
   const aiInboxUnread = useUnassignedInboxCount();
+
+  const badgeCount = (badge?: BadgeKind) => {
+    switch (badge) {
+      case "messages": return totalUnread;
+      case "aiInbox": return aiInboxUnread;
+      case "purchase": return urgentPurchaseCount;
+      case "errors": return newErrorCount;
+      case "academy": return newAcademyCount;
+      default: return 0;
+    }
+  };
+
+  const renderItem = (item: NavItem, tone: NavTone) => {
+    const count = badgeCount(item.badge);
+    return (
+      <SidebarMenuItem key={item.title}>
+        <SidebarMenuButton asChild>
+          <NavLink
+            to={item.url}
+            end={item.url === "/admin"}
+            className="h-10 gap-3 p-1.5 hover:bg-sidebar-accent/50 transition-colors group-data-[collapsible=icon]:gap-0"
+            activeClassName="bg-sidebar-accent text-sidebar-primary font-medium"
+          >
+            <span
+              className="grid h-7 w-7 shrink-0 place-items-center rounded-lg group-data-[collapsible=icon]:h-4 group-data-[collapsible=icon]:w-4"
+              style={{
+                color: `hsl(var(--admin-nav-${tone}))`,
+                backgroundColor: `hsl(var(--admin-nav-${tone}) / 0.12)`,
+              }}
+            >
+              <item.icon className="h-4 w-4" />
+            </span>
+            {!collapsed && <span className="flex-1">{item.title}</span>}
+            {count > 0 && (
+              <Badge variant="destructive" className="ml-auto h-5 min-w-5 px-1.5 text-[10px] font-bold rounded-full">
+                {count > 99 ? "99+" : count}
+              </Badge>
+            )}
+          </NavLink>
+        </SidebarMenuButton>
+      </SidebarMenuItem>
+    );
+  };
+
 
   return (
     <Sidebar collapsible="icon">
@@ -129,295 +216,54 @@ export function AppSidebar() {
         </div>
       </SidebarHeader>
 
-      <SidebarContent>
-        {/* Main navigation */}
-        <SidebarGroup>
-          <SidebarGroupLabel className="text-sidebar-foreground/50 text-xs uppercase tracking-wider">
-            Management
-          </SidebarGroupLabel>
-          <SidebarGroupContent>
-            <SidebarMenu>
-              {mainNavItems.map((item) => (
-                <SidebarMenuItem key={item.title}>
-                  <SidebarMenuButton asChild>
-                    <NavLink
-                      to={item.url}
-                      end={item.url === "/admin"}
-                      className="hover:bg-sidebar-accent/50 transition-colors"
-                      activeClassName="bg-sidebar-accent text-sidebar-primary font-medium"
-                    >
-                      <item.icon className="mr-2 h-4 w-4" />
-                      {!collapsed && <span className="flex-1">{item.title}</span>}
-                      {item.url === "/messages" && totalUnread > 0 && (
-                        <Badge variant="destructive" className="ml-auto h-5 min-w-5 px-1.5 text-[10px] font-bold rounded-full">
-                          {totalUnread > 99 ? "99+" : totalUnread}
-                        </Badge>
-                      )}
-                      {item.url === "/ai-inbox" && aiInboxUnread > 0 && (
-                        <Badge variant="destructive" className="ml-auto h-5 min-w-5 px-1.5 text-[10px] font-bold rounded-full">
-                          {aiInboxUnread > 99 ? "99+" : aiInboxUnread}
-                        </Badge>
-                      )}
-                    </NavLink>
-                  </SidebarMenuButton>
-                </SidebarMenuItem>
-              ))}
-              {role === "director" && directorNavItems.map((item) => (
-                <SidebarMenuItem key={item.title}>
-                  <SidebarMenuButton asChild>
-                    <NavLink
-                      to={item.url}
-                      className="hover:bg-sidebar-accent/50 transition-colors"
-                      activeClassName="bg-sidebar-accent text-sidebar-primary font-medium"
-                    >
-                      <item.icon className="mr-2 h-4 w-4" />
-                      {!collapsed && <span>{item.title}</span>}
-                    </NavLink>
-                  </SidebarMenuButton>
-                </SidebarMenuItem>
-              ))}
-            </SidebarMenu>
-          </SidebarGroupContent>
-        </SidebarGroup>
+      <SidebarContent
+        style={{
+          "--admin-nav-orange": "var(--primary)",
+          "--admin-nav-green": "145 45% 65%",
+          "--admin-nav-blue": "210 65% 72%",
+          "--admin-nav-purple": "265 50% 76%",
+          "--admin-nav-teal": "175 45% 68%",
+          "--admin-nav-grey": "var(--sidebar-foreground)",
+        } as React.CSSProperties}
+      >
+        {navGroups.map((group) => {
+          const visibleItems = group.items.filter((item) => !item.roles || item.roles.includes(role as SidebarRole));
+          if (visibleItems.length === 0) return null;
 
-        {/* HR Section */}
-        <SidebarGroup>
-          <Collapsible defaultOpen className="group/hr">
-            <SidebarGroupLabel className="text-sidebar-foreground/50 text-xs uppercase tracking-wider p-0">
-              <CollapsibleTrigger className="flex w-full items-center justify-between px-2 py-1.5 hover:bg-sidebar-accent/30 rounded-md transition-colors">
-                <span className="flex items-center gap-2">
-                  <Users className="h-3.5 w-3.5" />
-                  {!collapsed && "HR"}
-                </span>
-                {!collapsed && (
-                  <ChevronDown className="h-3.5 w-3.5 transition-transform group-data-[state=open]/hr:rotate-180" />
-                )}
-              </CollapsibleTrigger>
-            </SidebarGroupLabel>
-            <CollapsibleContent>
-              <SidebarGroupContent>
-                <SidebarMenu>
-                  {hrSubItems.map((item) => (
-                    <SidebarMenuItem key={item.title}>
-                      <SidebarMenuButton asChild>
-                        <NavLink
-                          to={item.url}
-                          className="hover:bg-sidebar-accent/50 transition-colors pl-6"
-                          activeClassName="bg-sidebar-accent text-sidebar-primary font-medium"
-                        >
-                          <item.icon className="mr-2 h-4 w-4" />
-                          {!collapsed && <span className="flex-1">{item.title}</span>}
-                          {item.url === "/purchase-orders" && urgentPurchaseCount > 0 && (
-                            <Badge variant="destructive" className="ml-auto h-5 min-w-5 px-1.5 text-[10px] font-bold rounded-full">
-                              {urgentPurchaseCount}
-                            </Badge>
-                          )}
-                        </NavLink>
-                      </SidebarMenuButton>
-                    </SidebarMenuItem>
-                  ))}
-                </SidebarMenu>
-              </SidebarGroupContent>
-            </CollapsibleContent>
-          </Collapsible>
-        </SidebarGroup>
-
-        {/* Marketing Section */}
-        <SidebarGroup>
-          <Collapsible defaultOpen className="group/mkt">
-            <SidebarGroupLabel className="text-sidebar-foreground/50 text-xs uppercase tracking-wider p-0">
-              <CollapsibleTrigger className="flex w-full items-center justify-between px-2 py-1.5 hover:bg-sidebar-accent/30 rounded-md transition-colors">
-                <span className="flex items-center gap-2">
-                  <Megaphone className="h-3.5 w-3.5" />
-                  {!collapsed && "Marketing"}
-                </span>
-                {!collapsed && (
-                  <ChevronDown className="h-3.5 w-3.5 transition-transform group-data-[state=open]/mkt:rotate-180" />
-                )}
-              </CollapsibleTrigger>
-            </SidebarGroupLabel>
-            <CollapsibleContent>
-              <SidebarGroupContent>
-                <SidebarMenu>
-                  {marketingSubItems.map((item) => (
-                    <SidebarMenuItem key={item.title}>
-                      <SidebarMenuButton asChild>
-                        <NavLink
-                          to={item.url}
-                          className="hover:bg-sidebar-accent/50 transition-colors pl-6"
-                          activeClassName="bg-sidebar-accent text-sidebar-primary font-medium"
-                        >
-                          <item.icon className="mr-2 h-4 w-4" />
-                          {!collapsed && <span>{item.title}</span>}
-                        </NavLink>
-                      </SidebarMenuButton>
-                    </SidebarMenuItem>
-                  ))}
-                </SidebarMenu>
-              </SidebarGroupContent>
-            </CollapsibleContent>
-          </Collapsible>
-        </SidebarGroup>
-
-        {/* Scruff AI Section */}
-        <SidebarGroup>
-          <Collapsible defaultOpen className="group/scruff">
-            <SidebarGroupLabel className="text-sidebar-foreground/50 text-xs uppercase tracking-wider p-0">
-              <CollapsibleTrigger className="flex w-full items-center justify-between px-2 py-1.5 hover:bg-sidebar-accent/30 rounded-md transition-colors">
-                <span className="flex items-center gap-2">
-                  <Bot className="h-3.5 w-3.5" />
-                  {!collapsed && "🤖 Scruff AI"}
-                </span>
-                {!collapsed && (
-                  <ChevronDown className="h-3.5 w-3.5 transition-transform group-data-[state=open]/scruff:rotate-180" />
-                )}
-              </CollapsibleTrigger>
-            </SidebarGroupLabel>
-            <CollapsibleContent>
-              <SidebarGroupContent>
-                <SidebarMenu>
-                  {scruffSubItems.map((item) => (
-                    <SidebarMenuItem key={item.title}>
-                      <SidebarMenuButton asChild>
-                        <NavLink
-                          to={item.url}
-                          className="hover:bg-sidebar-accent/50 transition-colors pl-6"
-                          activeClassName="bg-sidebar-accent text-sidebar-primary font-medium"
-                        >
-                          <item.icon className="mr-2 h-4 w-4" />
-                          {!collapsed && <span>{item.title}</span>}
-                        </NavLink>
-                      </SidebarMenuButton>
-                    </SidebarMenuItem>
-                  ))}
-                </SidebarMenu>
-              </SidebarGroupContent>
-            </CollapsibleContent>
-          </Collapsible>
-        </SidebarGroup>
-
-        {/* AI Receptionist — director only */}
-        {role === "director" && (
-          <SidebarGroup>
-            <Collapsible defaultOpen className="group/airx">
-              <SidebarGroupLabel className="text-sidebar-foreground/50 text-xs uppercase tracking-wider p-0">
-                <CollapsibleTrigger className="flex w-full items-center justify-between px-2 py-1.5 hover:bg-sidebar-accent/30 rounded-md transition-colors">
-                  <span className="flex items-center gap-2">
-                    <Phone className="h-3.5 w-3.5" />
-                    {!collapsed && "AI Receptionist"}
-                  </span>
-                  {!collapsed && (
-                    <ChevronDown className="h-3.5 w-3.5 transition-transform group-data-[state=open]/airx:rotate-180" />
-                  )}
-                </CollapsibleTrigger>
-              </SidebarGroupLabel>
-              <CollapsibleContent>
-                <SidebarGroupContent>
-                  <SidebarMenu>
-                    {aiReceptionistSubItems.map((item) => (
-                      <SidebarMenuItem key={item.title}>
-                        <SidebarMenuButton asChild>
-                          <NavLink
-                            to={item.url}
-                            className="hover:bg-sidebar-accent/50 transition-colors pl-6"
-                            activeClassName="bg-sidebar-accent text-sidebar-primary font-medium"
-                          >
-                            <item.icon className="mr-2 h-4 w-4" />
-                            {!collapsed && <span>{item.title}</span>}
-                          </NavLink>
-                        </SidebarMenuButton>
-                      </SidebarMenuItem>
-                    ))}
-                  </SidebarMenu>
-                </SidebarGroupContent>
-              </CollapsibleContent>
-            </Collapsible>
-          </SidebarGroup>
-        )}
-
-        {/* Academy Section — director/manager only */}
-        {(role === "director" || role === "manager") && (
-          <SidebarGroup>
-            <SidebarGroupLabel className="text-sidebar-foreground/50 text-xs uppercase tracking-wider">
-              Academy
-            </SidebarGroupLabel>
+          const menu = (
             <SidebarGroupContent>
               <SidebarMenu>
-                <SidebarMenuItem>
-                  <SidebarMenuButton asChild>
-                    <NavLink
-                      to="/admin/academy"
-                      className="hover:bg-sidebar-accent/50 transition-colors"
-                      activeClassName="bg-sidebar-accent text-sidebar-primary font-medium"
-                    >
-                      <GraduationCap className="mr-2 h-4 w-4" />
-                      {!collapsed && <span className="flex-1">Enquiries</span>}
-                      {newAcademyCount > 0 && (
-                        <Badge variant="destructive" className="ml-auto h-5 min-w-5 px-1.5 text-[10px] font-bold rounded-full">
-                          {newAcademyCount > 99 ? "99+" : newAcademyCount}
-                        </Badge>
+                {visibleItems.map((item) => renderItem(item, group.tone))}
+              </SidebarMenu>
+            </SidebarGroupContent>
+          );
+          const labelStyle = { color: `hsl(var(--admin-nav-${group.tone}) / 0.85)` };
+
+          return (
+            <SidebarGroup key={group.label}>
+              {group.collapsible ? (
+                <Collapsible defaultOpen className="group/admin-nav">
+                  <SidebarGroupLabel className="text-sidebar-foreground/50 text-xs uppercase tracking-wider p-0" style={labelStyle}>
+                    <CollapsibleTrigger className="flex w-full items-center justify-between px-2 py-1.5 hover:bg-sidebar-accent/30 rounded-md transition-colors">
+                      <span>{!collapsed && group.label}</span>
+                      {!collapsed && (
+                        <ChevronDown className="h-3.5 w-3.5 transition-transform group-data-[state=open]/admin-nav:rotate-180" />
                       )}
-                    </NavLink>
-                  </SidebarMenuButton>
-                </SidebarMenuItem>
-              </SidebarMenu>
-            </SidebarGroupContent>
-          </SidebarGroup>
-        )}
-        {/* Director Section */}
-        {role === "director" && (
-          <SidebarGroup>
-            <SidebarGroupLabel className="text-sidebar-foreground/50 text-xs uppercase tracking-wider">
-              Director
-            </SidebarGroupLabel>
-            <SidebarGroupContent>
-              <SidebarMenu>
-                <SidebarMenuItem>
-                  <SidebarMenuButton asChild>
-                    <NavLink
-                      to="/admin/director-assistant"
-                      className="hover:bg-sidebar-accent/50 transition-colors"
-                      activeClassName="bg-sidebar-accent text-sidebar-primary font-medium"
-                    >
-                      <Brain className="mr-2 h-4 w-4" />
-                      {!collapsed && <span>Director Assistant</span>}
-                    </NavLink>
-                  </SidebarMenuButton>
-                </SidebarMenuItem>
-              </SidebarMenu>
-            </SidebarGroupContent>
-          </SidebarGroup>
-        )}
-        {role === "director" && (
-          <SidebarGroup>
-            <SidebarGroupLabel className="text-sidebar-foreground/50 text-xs uppercase tracking-wider">
-              Admin
-            </SidebarGroupLabel>
-            <SidebarGroupContent>
-              <SidebarMenu>
-                {directorOnlyItems.map((item) => (
-                  <SidebarMenuItem key={item.title}>
-                    <SidebarMenuButton asChild>
-                    <NavLink
-                        to={item.url}
-                        className="hover:bg-sidebar-accent/50 transition-colors"
-                        activeClassName="bg-sidebar-accent text-sidebar-primary font-medium"
-                      >
-                        <item.icon className="mr-2 h-4 w-4" />
-                        {!collapsed && <span className="flex-1">{item.title}</span>}
-                        {item.url === "/admin/error-reports" && newErrorCount > 0 && (
-                          <Badge variant="destructive" className="ml-auto h-5 min-w-5 px-1.5 text-[10px] font-bold rounded-full">
-                            {newErrorCount > 99 ? "99+" : newErrorCount}
-                          </Badge>
-                        )}
-                      </NavLink>
-                    </SidebarMenuButton>
-                  </SidebarMenuItem>
-                ))}
-              </SidebarMenu>
-            </SidebarGroupContent>
-          </SidebarGroup>
-        )}
+                    </CollapsibleTrigger>
+                  </SidebarGroupLabel>
+                  <CollapsibleContent>{menu}</CollapsibleContent>
+                </Collapsible>
+              ) : (
+                <>
+                  <SidebarGroupLabel className="text-sidebar-foreground/50 text-xs uppercase tracking-wider" style={labelStyle}>
+                    {group.label}
+                  </SidebarGroupLabel>
+                  {menu}
+                </>
+              )}
+            </SidebarGroup>
+          );
+        })}
       </SidebarContent>
 
       <SidebarFooter className="p-3 border-t border-sidebar-border">
@@ -431,7 +277,7 @@ export function AppSidebar() {
                   activeClassName="bg-sidebar-accent text-sidebar-primary font-medium"
                 >
                   <PawPrint className="mr-2 h-4 w-4" />
-                  {!collapsed && <span>My Dog's Bookings 🐾</span>}
+                  {!collapsed && <span>My Dog's Bookings</span>}
                 </NavLink>
               </SidebarMenuButton>
             </SidebarMenuItem>
