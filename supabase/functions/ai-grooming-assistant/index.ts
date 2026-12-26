@@ -1,29 +1,11 @@
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
+import { capConversation, capText, detectService, formatDate, requestedDates, ukToday, SHOP_URL } from "./scruffHelpers.ts";
+import { AVAILABILITY_FAILED, availabilityContext as buildAvailabilityContext, loadClosures, loadShopText } from "./scruffLiveData.ts";
 
 const corsHeaders = {
   "Access-Control-Allow-Origin": "*",
   "Access-Control-Allow-Headers":
     "authorization, x-client-info, apikey, content-type, x-supabase-client-platform, x-supabase-client-platform-version, x-supabase-client-runtime, x-supabase-client-runtime-version",
-};
-
-// ── Service duration map (minutes) ──────────────────────
-const SERVICE_DURATIONS: Record<string, number> = {
-  "full groom small": 120,
-  "full groom medium": 150,
-  "full groom large": 180,
-  "full groom giant": 240,
-  "full groom samoyed": 240,
-  "full groom doodle": 180,
-  "bath and blow dry small": 60,
-  "bath and blow dry medium": 90,
-  "bath and blow dry large": 120,
-  "nail trim": 20,
-  "nail trim and filing": 30,
-  "teeth cleaning": 30,
-  "de-shedding": 45,
-  "brush out": 30,
-  "puppy groom": 90,
-  "puppy introduction": 60,
 };
 
 // ── Breed → size category ───────────────────────────────
@@ -74,157 +56,6 @@ function detectBreedSize(text: string): string | null {
 
 function detectBreedName(text: string): string | null {
   return matchBreed(text);
-}
-
-// ── Helpers ─────────────────────────────────────────────
-function timeToMinutes(t: string): number {
-  // Handles "10:00", "10:00:00", "10:00 AM" etc
-  const clean = t.replace(/\s*(am|pm)\s*/i, (_, ap) => ap);
-  const parts = clean.split(":");
-  let h = parseInt(parts[0], 10);
-  const m = parseInt(parts[1] || "0", 10);
-  if (/pm/i.test(t) && h < 12) h += 12;
-  if (/am/i.test(t) && h === 12) h = 0;
-  return h * 60 + m;
-}
-
-function minutesToTime(mins: number): string {
-  const h = Math.floor(mins / 60);
-  const m = mins % 60;
-  const suffix = h >= 12 ? "pm" : "am";
-  const displayH = h > 12 ? h - 12 : h === 0 ? 12 : h;
-  return `${displayH}:${m.toString().padStart(2, "0")}${suffix}`;
-}
-
-const SALON_OPEN = 8 * 60; // 480 = 8:00am
-const SALON_CLOSE = 17 * 60; // 1020 = 5:00pm
-
-// ── Availability checking ───────────────────────────────
-async function checkDetailedAvailability(
-  supabase: any,
-  requestedDate: string,
-  serviceDurationMinutes: number
-): Promise<{
-  available: boolean;
-  slots: Array<{ time: string; groomerName: string }>;
-  fullyBookedAlternatives?: string[];
-}> {
-  // Get active groomers
-  const { data: groomers } = await supabase
-    .from("staff")
-    .select("id, name, booking_priority")
-    .eq("is_accepting_bookings", true)
-    .eq("role", "groomer")
-    .order("booking_priority", { ascending: true, nullsLast: true });
-
-  if (!groomers || groomers.length === 0) {
-    return { available: false, slots: [] };
-  }
-
-  // Get bookings for requested date
-  const { data: bookings } = await supabase
-    .from("bookings")
-    .select("booking_time, duration_minutes, staff_id")
-    .eq("booking_date", requestedDate)
-    .not("status", "in", '("Cancelled","No Show","Refunded")');
-
-  // Get migrated bookings for requested date
-  const { data: migratedBookings } = await supabase
-    .from("migrated_bookings")
-    .select("booking_time, duration_minutes, staff_name")
-    .eq("booking_date", requestedDate)
-    .eq("is_future_booking", true);
-
-  // Get schedule overrides (days off)
-  const { data: overrides } = await supabase
-    .from("staff_schedule_overrides")
-    .select("staff_id, is_working")
-    .eq("override_date", requestedDate);
-
-  const overrideMap = new Map<string, boolean>();
-  (overrides || []).forEach((o: any) => overrideMap.set(o.staff_id, o.is_working));
-
-  // Get recurring availability
-  const dow = new Date(requestedDate + "T12:00:00Z").getDay();
-  const { data: recurringAvail } = await supabase
-    .from("staff_availability")
-    .select("staff_id, is_available")
-    .eq("day_of_week", dow);
-
-  const recurringMap = new Map<string, boolean>();
-  (recurringAvail || []).forEach((a: any) => recurringMap.set(a.staff_id, a.is_available));
-
-  const slots: Array<{ time: string; groomerName: string }> = [];
-
-  for (const groomer of groomers) {
-    // Check if groomer is off
-    if (overrideMap.has(groomer.id)) {
-      if (!overrideMap.get(groomer.id)) continue; // explicitly off
-    } else if (recurringMap.has(groomer.id) && !recurringMap.get(groomer.id)) {
-      continue; // recurring day off
-    }
-
-    // Collect booked intervals for this groomer
-    const intervals: Array<[number, number]> = [];
-
-    (bookings || []).filter((b: any) => b.staff_id === groomer.id).forEach((b: any) => {
-      const start = timeToMinutes(b.booking_time);
-      const dur = b.duration_minutes || 60;
-      intervals.push([start, start + dur]);
-    });
-
-    // Match migrated bookings by groomer name
-    (migratedBookings || []).filter((mb: any) => {
-      const mbName = (mb.staff_name || "").toLowerCase();
-      return mbName.includes(groomer.name.toLowerCase()) || groomer.name.toLowerCase().includes(mbName);
-    }).forEach((mb: any) => {
-      if (mb.booking_time) {
-        const start = timeToMinutes(mb.booking_time);
-        const dur = mb.duration_minutes || 60;
-        intervals.push([start, start + dur]);
-      }
-    });
-
-    // Sort intervals
-    intervals.sort((a, b) => a[0] - b[0]);
-
-    // Find gaps
-    let cursor = SALON_OPEN;
-    for (const [start, end] of intervals) {
-      if (start > cursor) {
-        const gapDuration = start - cursor;
-        if (gapDuration >= serviceDurationMinutes) {
-          slots.push({ time: minutesToTime(cursor), groomerName: groomer.name });
-        }
-      }
-      cursor = Math.max(cursor, end);
-    }
-    // Check gap after last booking
-    if (SALON_CLOSE - cursor >= serviceDurationMinutes) {
-      slots.push({ time: minutesToTime(cursor), groomerName: groomer.name });
-    }
-  }
-
-  if (slots.length > 0) {
-    return { available: true, slots: slots.slice(0, 5) };
-  }
-
-  // Find next available dates
-  const alternatives: string[] = [];
-  const startDate = new Date(requestedDate + "T12:00:00Z");
-  for (let i = 1; i <= 14 && alternatives.length < 3; i++) {
-    const d = new Date(startDate.getTime() + i * 86400000);
-    const dayOfWeek = d.getDay();
-    if (dayOfWeek < 2 || dayOfWeek > 6) continue; // Skip Sun/Mon
-    const dateStr = d.toISOString().split("T")[0];
-    const result = await checkDetailedAvailability(supabase, dateStr, serviceDurationMinutes);
-    if (result.available) {
-      const formatted = d.toLocaleDateString("en-GB", { weekday: "long", day: "numeric", month: "long" });
-      alternatives.push(`${formatted} at ${result.slots[0].time} with ${result.slots[0].groomerName}`);
-    }
-  }
-
-  return { available: false, slots: [], fullyBookedAlternatives: alternatives };
 }
 
 // ── Send escalation email ───────────────────────────────
@@ -380,7 +211,7 @@ You now have access to LIVE pricing data from our database (shown below under "C
 - NEVER invent or guess prices that are not in the live data below.
 
 5. STAY ON TOPIC
-You help with: dog grooming questions, breed-specific coat advice, our services and what they include, booking availability and guidance, general dog care tips (brushing, bathing, nail care for DOGS only), salon information (hours, location, parking, what to bring).
+You help with: dog grooming questions, breed-specific coat advice, our services and what they include, booking availability and guidance, general dog care tips (brushing, bathing, nail care for DOGS only), salon information (hours, closures, location, parking, what to bring), and the products in our reception shop (listed below under RECEPTION SHOP).
 You do NOT help with: other animals, veterinary advice or medical questions, nutrition or diet advice, training or behaviour advice, anything unrelated to dog grooming.
 If asked about vet or medical topics say: "That sounds like a question for your vet rather than a groomer! We'd always recommend speaking to a professional for health-related questions 🐾"
 
@@ -424,7 +255,7 @@ If you are not 100% certain of a price from the live database data below, say so
 Read your response back before sending. Would a friendly receptionist say this? If it sounds like a website FAQ — rewrite it. If it's longer than 3 sentences — shorten it. If it contains "call us" or any contact details — replace with a human handoff offer.
 
 WHAT YOU DO NOT DO:
-You do not discuss competitor salons, guarantee specific groomers, discuss staff personal details, process payments or change bookings.`;
+You do not discuss competitor salons, name or guarantee specific groomers, discuss staff personal details, process payments, or create, hold or change bookings (bookings are only made by the customer on the booking page).`;
 
 Deno.serve(async (req) => {
   if (req.method === "OPTIONS") {
@@ -432,7 +263,11 @@ Deno.serve(async (req) => {
   }
 
   try {
-    const { message, conversation = [], context = {}, session_id, device_type, page_url } = await req.json();
+    const body = await req.json();
+    const { context = {}, session_id, device_type, page_url } = body;
+    // Cap what the browser sends: one message of at most 1000 characters, last 20 messages of history.
+    const message = capText(body.message).trim();
+    const conversation = capConversation(body.conversation);
 
     if (!message || typeof message !== "string") {
       return new Response(
@@ -503,128 +338,57 @@ Deno.serve(async (req) => {
     const breedSize = detectBreedSize(fullText);
     const breedName = detectBreedName(fullText);
 
-    // Detect service type
-    let serviceType = "full groom";
-    let serviceDuration = 120; // default
-    if (/nail|claw/i.test(fullText)) { serviceType = "nail trim and filing"; serviceDuration = 30; }
-    else if (/teeth|dental|ultrasonic|breath/i.test(fullText)) { serviceType = "teeth cleaning"; serviceDuration = 30; }
-    else if (/puppy|first.?groom/i.test(fullText)) { serviceType = "puppy groom"; serviceDuration = 90; }
-    else if (/bath|wash|blow.?dry/i.test(fullText)) { serviceType = `bath and blow dry ${breedSize || "medium"}`; }
-    else if (/de.?shed/i.test(fullText)) { serviceType = "de-shedding"; serviceDuration = 45; }
-    else if (/brush.?out/i.test(fullText)) { serviceType = "brush out"; serviceDuration = 30; }
-    else { serviceType = `full groom ${breedSize || "medium"}`; }
+    // Detect service type (names match the salon's services list)
+    const serviceType = detectService(fullText);
 
-    // Look up duration from map
-    if (SERVICE_DURATIONS[serviceType]) {
-      serviceDuration = SERVICE_DURATIONS[serviceType];
-    }
-
-    // ── Availability check ──────────────────────────────
+    // ── Dates, closures and shop list (all read-only) ───
+    const todayUk = ukToday();
+    const userTexts = [...conversation.filter((m) => m.role === "user").map((m) => m.content)];
     const availabilityKeywords = [
       "available", "availability", "slot", "slots", "when can", "next available",
       "opening", "openings", "any space", "any room", "book a time", "can i book",
-      "can i get", "appointment",
+      "can i get", "appointment", "open on", "are you open", "closed",
     ];
-    const dateKeywords = [
-      "today", "tomorrow", "tuesday", "wednesday", "thursday", "friday", "saturday",
-      "sunday", "monday", "this week", "next week",
-    ];
-    const explicitDatePattern = /(\d{1,2})(?:st|nd|rd|th)?\s*(jan(?:uary)?|feb(?:ruary)?|mar(?:ch)?|apr(?:il)?|may|jun(?:e)?|jul(?:y)?|aug(?:ust)?|sep(?:tember)?|oct(?:ober)?|nov(?:ember)?|dec(?:ember)?)/i;
-    const hasExplicitDate =
-      dateKeywords.some((kw) => lowerMsg.includes(kw)) || explicitDatePattern.test(lowerMsg);
-    const isAvailabilityQuestion =
-      availabilityKeywords.some((kw) => lowerMsg.includes(kw)) || hasExplicitDate;
+    let askedDates = requestedDates(message, todayUk);
+    const isAvailabilityQuestion = askedDates.length > 0 || availabilityKeywords.some((kw) => lowerMsg.includes(kw));
+    if (isAvailabilityQuestion && !askedDates.length) {
+      // A follow-up such as "it's a full groom for my cockapoo" keeps the day mentioned just before.
+      for (const earlier of userTexts.slice(-3).reverse()) {
+        askedDates = requestedDates(earlier, todayUk);
+        if (askedDates.length) break;
+      }
+    }
 
+    const [closureResult, shopResult] = await Promise.allSettled([loadClosures(supabase, todayUk), loadShopText(supabase)]);
+    const closureInfo = closureResult.status === "fulfilled" ? closureResult.value : null;
+    if (closureResult.status === "rejected") console.error("Closure lookup failed:", closureResult.reason);
+    if (shopResult.status === "rejected") console.error("Shop list lookup failed:", shopResult.reason);
+
+    // ── Availability check (the online booking calendar's own check) ──
     let availabilityContext = "";
-
-    if (isAvailabilityQuestion && !hasExplicitDate) {
+    if (isAvailabilityQuestion && !askedDates.length) {
       // No date given — never assume today. Ask the customer instead.
       availabilityContext = `\n\nAVAILABILITY DATA: The customer asked about availability but did NOT say which day, and ${
         breedName ? `they mentioned a ${breedName}` : "we do NOT know their dog's breed or which service they want"
-      }. Do NOT state or guess any dates, days, breeds or services. Ask them warmly which day (or few days) they have in mind${
+      }. Do NOT state or guess any free dates or times. Ask them warmly which day (or few days) they have in mind${
         breedName ? "" : ", plus their dog's breed and the service they'd like"
-      }, then you can check for them. We're open Monday to Saturday, 8am-5pm. You may mention they can also book online at fluffandscruff.co.uk/book.`;
+      }, then you can check for them. If a closure is listed under CLOSURES, mention it. You may mention they can also book online at fluffandscruff.co.uk/book.`;
     } else if (isAvailabilityQuestion) {
       try {
-        const today = new Date();
-        const todayStr = today.toISOString().split("T")[0];
-
-        // Parse requested date from message
-        let requestedDate = todayStr;
-        if (/tomorrow/i.test(lowerMsg)) {
-          const d = new Date(today.getTime() + 86400000);
-          requestedDate = d.toISOString().split("T")[0];
-        } else if (/this saturday/i.test(lowerMsg)) {
-          const d = new Date(today);
-          d.setDate(d.getDate() + ((6 - d.getDay() + 7) % 7 || 7));
-          requestedDate = d.toISOString().split("T")[0];
-        } else if (/next (monday|tuesday|wednesday|thursday|friday|saturday)/i.test(lowerMsg)) {
-          const dayNames: Record<string, number> = { monday: 1, tuesday: 2, wednesday: 3, thursday: 4, friday: 5, saturday: 6 };
-          const match = lowerMsg.match(/next (monday|tuesday|wednesday|thursday|friday|saturday)/i);
-          if (match) {
-            const targetDay = dayNames[match[1].toLowerCase()];
-            const d = new Date(today);
-            const daysUntil = ((targetDay - d.getDay() + 7) % 7) || 7;
-            d.setDate(d.getDate() + daysUntil + (daysUntil <= (targetDay - d.getDay() + 7) % 7 ? 0 : 7));
-            // "next X" means next week's occurrence
-            if (daysUntil <= 7) d.setDate(d.getDate() + 7);
-            requestedDate = d.toISOString().split("T")[0];
-          }
-        } else if (/this (tuesday|wednesday|thursday|friday)/i.test(lowerMsg)) {
-          const dayNames: Record<string, number> = { monday: 1, tuesday: 2, wednesday: 3, thursday: 4, friday: 5 };
-          const match = lowerMsg.match(/this (tuesday|wednesday|thursday|friday)/i);
-          if (match) {
-            const targetDay = dayNames[match[1].toLowerCase()];
-            const d = new Date(today);
-            const daysUntil = (targetDay - d.getDay() + 7) % 7;
-            d.setDate(d.getDate() + (daysUntil || 7));
-            requestedDate = d.toISOString().split("T")[0];
-          }
-        } else {
-          // Try to find a date pattern like "15th March", "March 15"
-          const dateMatch = lowerMsg.match(/(\d{1,2})(?:st|nd|rd|th)?\s*(jan(?:uary)?|feb(?:ruary)?|mar(?:ch)?|apr(?:il)?|may|jun(?:e)?|jul(?:y)?|aug(?:ust)?|sep(?:tember)?|oct(?:ober)?|nov(?:ember)?|dec(?:ember)?)/i);
-          if (dateMatch) {
-            const months: Record<string, number> = { jan: 0, feb: 1, mar: 2, apr: 3, may: 4, jun: 5, jul: 6, aug: 7, sep: 8, oct: 9, nov: 10, dec: 11 };
-            const day = parseInt(dateMatch[1]);
-            const monthKey = dateMatch[2].substring(0, 3).toLowerCase();
-            const month = months[monthKey];
-            if (month !== undefined) {
-              const d = new Date(today.getFullYear(), month, day);
-              if (d < today) d.setFullYear(d.getFullYear() + 1);
-              requestedDate = d.toISOString().split("T")[0];
-            }
-          }
-        }
-
-        // Check if requested date is Sunday (closed)
-        const reqDow = new Date(requestedDate + "T12:00:00Z").getDay();
-        if (reqDow === 0) {
-          availabilityContext = `\n\nAVAILABILITY DATA: The customer asked about a date that falls on Sunday — the salon is closed. Suggest the nearest open days (Monday-Saturday, 8am-5pm). Today is ${todayStr}.`;
-        } else {
-          const result = await checkDetailedAvailability(supabase, requestedDate, serviceDuration);
-          const formattedDate = new Date(requestedDate + "T12:00:00Z").toLocaleDateString("en-GB", { weekday: "long", day: "numeric", month: "long" });
-
-          if (result.available) {
-            const slotList = result.slots.map((s) => `🕐 ${s.time} — with ${s.groomerName}`).join("\n");
-            availabilityContext = `\n\nAVAILABILITY DATA: There ARE available slots for a ${serviceType} (${serviceDuration} mins) on ${formattedDate}:\n${slotList}\n\nPresent these slots in a friendly way. Mention the groomer names. Include a link to book at fluffandscruff.co.uk/book`;
-          } else {
-            let altText = "No alternative dates found in the next 2 weeks.";
-            if (result.fullyBookedAlternatives && result.fullyBookedAlternatives.length > 0) {
-              altText = `Next available dates:\n${result.fullyBookedAlternatives.map((a) => `📅 ${a}`).join("\n")}`;
-            }
-            availabilityContext = `\n\nAVAILABILITY DATA: Unfortunately there are NO available slots for a ${serviceType} (${serviceDuration} mins) on ${formattedDate}. ${altText}\n\nPresent this in a friendly, empathetic way and suggest the alternatives. Include a link to book at fluffandscruff.co.uk/book`;
-          }
-        }
+        availabilityContext = await buildAvailabilityContext({
+          supabase, today: todayUk, dates: askedDates, service: serviceType, breedName,
+          closedDates: closureInfo?.closedDates ?? null, closures: closureInfo?.closures ?? [],
+        });
       } catch (e) {
         console.error("Availability check failed:", e);
-        availabilityContext = "\n\nAVAILABILITY DATA: Could not check availability right now. Suggest the customer book online or call 01708 606655.";
+        availabilityContext = AVAILABILITY_FAILED;
       }
     }
 
     // ── Breed context ───────────────────────────────────
     let breedContext = "";
     if (breedName) {
-      breedContext = `\n\nBREED CONTEXT: The customer has mentioned a ${breedName} (size: ${breedSize || "unknown"}). For service duration, use ${serviceDuration} minutes for a ${serviceType}.`;
+      breedContext = `\n\nBREED CONTEXT: The customer has mentioned a ${breedName} (size: ${breedSize || "unknown"}).`;
     }
 
     // ── Conversation context from client ────────────────
@@ -648,6 +412,17 @@ Deno.serve(async (req) => {
     if (liveData.breedPricingText) {
       liveContext += `\n\nBREED-SPECIFIC PRICING:\n${liveData.breedPricingText}`;
     }
+    liveContext += `\n\nTODAY (UK time): ${formatDate(todayUk)}.`;
+    liveContext += `\n\nCLOSURES (live, from the salon's working days and the groomers' days off):\n${
+      closureInfo
+        ? closureInfo.text
+        : "Could not load closure information right now. Do not say whether a particular date is open or closed; point the customer to the booking page."
+    }\nWhenever the customer asks about opening hours, whether you are open, or any date that falls inside a closure, tell them about the closure and the reopening date. Never say the salon is open on a date inside a closure.`;
+    liveContext += `\n\nRECEPTION SHOP (live, the same list as the shop page ${SHOP_URL}):\n${
+      shopResult.status === "fulfilled"
+        ? shopResult.value
+        : "Could not load the shop list right now. Point the customer to the shop page instead of guessing."
+    }\nSHOP RULES: Quote each price exactly as listed, never round or change it. Products are bought in the salon only: there is no online buying and no delivery. When a product is NOT IN STOCK YET, say it is not in stock yet and to keep checking the shop page ${SHOP_URL}. You do not know how many are in stock, only whether it is in stock. Only mention products in this list; for anything else say we do not stock it at the moment. Questions about these products are on topic.`;
 
     // ── Call Anthropic ──────────────────────────────────
     const lovableKey = Deno.env.get("LOVABLE_API_KEY");
