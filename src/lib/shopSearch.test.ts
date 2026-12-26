@@ -38,6 +38,16 @@ describe("customer shop search", () => {
     expect(names(searchProducts(shop, "sli"))).toEqual(["Slicker Brush"]);
   });
 
+  it("matches one letter at the start of name, department and keyword words", () => {
+    expect(names(searchProducts(shop, "d"))).toEqual(["Dematting Comb", "Dematting Rake", "Metal Comb"]);
+    expect(names(searchProducts(shop, "u"))).toEqual(["Dematting Rake"]);
+    expect(names(searchProducts(shop, "b"))).toEqual(["Slicker Brush", "Metal Comb"]);
+  });
+
+  it("does not use descriptions for one-letter searches", () => {
+    expect(searchProducts(shop, "w")).toEqual([]);
+  });
+
   it("puts in-stock products first when equally good", () => {
     expect(names(searchProducts(shop, "shedding"))).toEqual(["Slicker Brush", "Dematting Rake"]);
   });

@@ -54,7 +54,8 @@ function editDistance(a: string, b: string): number {
 /** How well a typed word matches one word of a product: 1 exact, 0 not at all. */
 function wordScore(typed: string, word: string): number {
   if (typed === word) return 1;
-  if (typed.length >= 2 && word.startsWith(typed)) return 0.9;
+  // One letter is a deliberate prefix search; longer prefixes outrank typos and substrings.
+  if (word.startsWith(typed)) return 0.9;
   if (typed.length >= 4) {
     const allowed = typed.length >= 8 ? 2 : 1;
     if (editDistance(typed, word) <= allowed) return 0.7;
@@ -73,12 +74,16 @@ const FIELDS: { key: keyof SearchableProduct; weight: number }[] = [
   { key: "description", weight: 1 },
 ];
 
+const SINGLE_LETTER_FIELDS = FIELDS.filter(({ key }) => key !== "description");
+
 function scoreProduct(product: SearchableProduct, typed: string[]) {
   let score = 0;
   let matched = 0;
   for (const t of typed) {
     let best = 0;
-    for (const { key, weight } of FIELDS) {
+    // A single letter searches names, departments and keywords, not descriptions.
+    const fields = t.length === 1 ? SINGLE_LETTER_FIELDS : FIELDS;
+    for (const { key, weight } of fields) {
       for (const w of words(String(product[key] ?? ""))) best = Math.max(best, wordScore(t, w) * weight);
     }
     if (best > 0) matched += 1;

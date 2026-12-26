@@ -19,6 +19,8 @@ import InstagramFeed from "@/components/InstagramFeed";
 import { useSeasonalTheme } from "@/hooks/useSeasonalTheme";
 import { HalloweenBanner, HalloweenSpotlight, HalloweenHeroWrap } from "@/components/seasonal/HalloweenHome";
 import { ChristmasBanner, ChristmasSpotlight, ChristmasHeroWrap } from "@/components/seasonal/ChristmasHome";
+import { HomepageShopTeaser } from "@/components/shop/HomepageShopTeaser";
+import { usePublicShop } from "@/components/shop/publicShopData";
 
 const CustomerHome = () => {
   const { user, signOut, loading: authLoading } = useAuth();
@@ -30,6 +32,8 @@ const CustomerHome = () => {
   // the number of hooks rendered and React crashes before the admin page opens.
   const { services } = useWebsiteServices();
   const { data: seasonal } = useSeasonalTheme();
+  const { data: publicShop } = usePublicShop();
+  const websiteShopProducts = publicShop?.products ?? [];
 
   const isStaff = role === "manager" || role === "director" || role === "groomer";
 
@@ -86,6 +90,9 @@ const CustomerHome = () => {
             <a href="#contact" onClick={() => setMobileMenuOpen(false)} className="block px-3 py-2.5 rounded-2xl text-sm font-semibold font-body text-foreground/80 hover:bg-muted/50 transition-colors">Contact</a>
             <Link to="/packages" onClick={() => setMobileMenuOpen(false)} className="block px-3 py-2.5 rounded-2xl text-sm font-semibold font-body text-accent hover:bg-accent/10 transition-colors">📦 Package Deals</Link>
             <Link to="/vouchers" onClick={() => setMobileMenuOpen(false)} className="block px-3 py-2.5 rounded-2xl text-sm font-semibold font-body text-accent hover:bg-accent/10 transition-colors">🎁 Gift Vouchers</Link>
+            {websiteShopProducts.length > 0 && (
+              <Link to="/salon-shop" onClick={() => setMobileMenuOpen(false)} className="block px-3 py-2.5 rounded-2xl text-sm font-semibold font-body text-foreground/80 hover:bg-muted/50 transition-colors">Shop</Link>
+            )}
             <Link to="/academy" onClick={() => setMobileMenuOpen(false)} className="block px-3 py-2.5 rounded-2xl text-sm font-semibold font-body text-foreground/80 hover:bg-muted/50 transition-colors">🎓 Academy</Link>
             {accountLink && (
               <Link to={accountLink} onClick={() => setMobileMenuOpen(false)} className="block px-3 py-2.5 rounded-2xl text-sm font-semibold font-body text-foreground/80 hover:bg-muted/50 transition-colors">My Account</Link>
@@ -137,6 +144,9 @@ const CustomerHome = () => {
 
       {/* ══════ INSTAGRAM ══════ */}
       <InstagramFeed />
+
+      {/* ══════ RECEPTION SHOP ══════ */}
+      <HomepageShopTeaser products={websiteShopProducts} />
 
       {/* ══════ ABOUT ══════ */}
       <section id="about" className="py-12 sm:py-20 bg-background">
