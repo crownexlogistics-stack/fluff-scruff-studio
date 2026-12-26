@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react";
+import { z } from "zod";
 import { useMutation } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog";
@@ -17,15 +18,15 @@ type Close = { onClose: () => void };
 
 export function ProductDialog({ product, onClose }: { product: ShopProduct | null } & Close) {
   const refresh = useRefreshShop();
-  const [f, setF] = useState({ name: "", short_name: "", price: 0, cost: 0, threshold: 2, opening: 0 });
+  const [f, setF] = useState({ name: "", short_name: "", price: "0", cost: "0", threshold: 2, opening: 0 });
   const [file, setFile] = useState<File | null>(null);
   const [preview, setPreview] = useState<string | null>(null);
   const [removePhoto, setRemovePhoto] = useState(false);
 
   useEffect(() => {
     setF(product
-      ? { name: product.name, short_name: product.short_name, price: product.shelf_price, cost: product.cost_price, threshold: product.low_stock_threshold, opening: 0 }
-      : { name: "", short_name: "", price: 0, cost: 0, threshold: 2, opening: 0 });
+      ? { name: product.name, short_name: product.short_name, price: String(product.shelf_price), cost: String(product.cost_price), threshold: product.low_stock_threshold, opening: 0 }
+      : { name: "", short_name: "", price: "0", cost: "0", threshold: 2, opening: 0 });
     setFile(null); setPreview(product?.photo_url ?? null); setRemovePhoto(false);
   }, [product]);
 
@@ -37,9 +38,15 @@ export function ProductDialog({ product, onClose }: { product: ShopProduct | nul
 
   const save = useMutation({
     mutationFn: async () => {
+      // Keep decimal text intact while typing; convert only when saving.
+      const prices = z.object({
+        price: z.string().regex(/^(?:\d+(?:\.\d*)?|\.\d+)$/).transform(Number).pipe(z.number().finite().nonnegative()),
+        cost: z.string().regex(/^(?:\d+(?:\.\d*)?|\.\d+)$/).transform(Number).pipe(z.number().finite().nonnegative()),
+      }).safeParse(f);
+      if (!prices.success) throw new Error("Please enter valid shelf and cost prices");
       const { data: id, error } = await supabase.rpc("shop_save_product", {
-        _id: product?.id ?? null, _name: f.name, _short_name: f.short_name, _shelf_price: f.price,
-        _cost_price: f.cost, _low_stock_threshold: f.threshold, _opening_stock: product ? 0 : f.opening,
+        _id: product?.id ?? null, _name: f.name, _short_name: f.short_name, _shelf_price: prices.data.price,
+        _cost_price: prices.data.cost, _low_stock_threshold: f.threshold, _opening_stock: product ? 0 : f.opening,
       });
       if (error) throw error;
       const old = product?.photo_path ?? null;
@@ -84,12 +91,12 @@ export function ProductDialog({ product, onClose }: { product: ShopProduct | nul
           <div className="space-y-1.5"><Label htmlFor="shop-name">Name</Label><Input id="shop-name" required maxLength={120} value={f.name} onChange={(e) => setF({ ...f, name: e.target.value })} placeholder="Slicker brush, medium" /></div>
           <div className="space-y-1.5"><Label htmlFor="shop-short">Short name</Label><Input id="shop-short" required maxLength={40} value={f.short_name} onChange={(e) => setF({ ...f, short_name: e.target.value })} placeholder="Slicker Brush" /></div>
           <div className="grid grid-cols-2 gap-3">
-            <div className="space-y-1.5"><Label htmlFor="shop-price">Shelf price (£)</Label><NumericInput id="shop-price" value={f.price} onValueChange={(v) => setF({ ...f, price: v })} /></div>
-            <div className="space-y-1.5"><Label htmlFor="shop-cost">Cost price (£)</Label><NumericInput id="shop-cost" value={f.cost} onValueChange={(v) => setF({ ...f, cost: v })} /></div>
+            <div className="space-y-1.5"><Label htmlFor="shop-price">Shelf price (£)</Label><Input id="shop-price" inputMode="decimal" required maxLength={20} value={f.price} onChange={(e) => { if (/^[0-9]*\.?[0-9]*$/.test(e.target.value)) setF({ ...f, price: e.target.value }); }} /></div>
+            <div className="space-y-1.5"><Label htmlFor="shop-cost">Cost price (£)</Label><Input id="shop-cost" inputMode="decimal" required maxLength={20} value={f.cost} onChange={(e) => { if (/^[0-9]*\.?[0-9]*$/.test(e.target.value)) setF({ ...f, cost: e.target.value }); }} /></div>
             <div className="space-y-1.5"><Label htmlFor="shop-threshold">Low-stock level</Label><NumericInput id="shop-threshold" allowDecimals={false} value={f.threshold} onValueChange={(v) => setF({ ...f, threshold: v })} /></div>
             {!product && <div className="space-y-1.5"><Label htmlFor="shop-opening">Stock now</Label><NumericInput id="shop-opening" allowDecimals={false} value={f.opening} onValueChange={(v) => setF({ ...f, opening: v })} /></div>}
           </div>
-          <p className="text-sm text-muted-foreground">Profit per item: <span className="font-semibold text-foreground">{gbp(f.price - f.cost)}</span></p>
+          <p className="text-sm text-muted-foreground">Profit per item: <span className="font-semibold text-foreground">{gbp(Number(f.price) - Number(f.cost))}</span></p>
           <DialogFooter>
             <Button type="button" variant="outline" onClick={onClose}>Cancel</Button>
             <Button type="submit" disabled={save.isPending}>{save.isPending ? "Saving…" : product ? "Save changes" : "Add product"}</Button>
