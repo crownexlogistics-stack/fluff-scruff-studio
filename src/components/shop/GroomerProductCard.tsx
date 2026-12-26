@@ -16,10 +16,9 @@ export function GroomerProductCard({ product, onSelect }: Props) {
       type="button"
       data-testid={`groomer-product-${product.id}`}
       aria-label={out ? `${product.short_name}, out of stock` : `Sell ${product.short_name}`}
-      disabled={out}
       onClick={() => onSelect(product)}
       className={`group flex min-w-0 flex-col overflow-hidden rounded-[1.25rem] border bg-card text-left shadow-sm transition duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 ${
-        out ? "cursor-not-allowed" : "hover:-translate-y-0.5 hover:shadow-lg"
+        "hover:-translate-y-0.5 hover:shadow-lg"
       }`}
     >
       <div className="aspect-square w-full overflow-hidden bg-muted">

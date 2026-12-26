@@ -25,13 +25,14 @@ type Props = {
 
 export function GroomerSellPanel({ product, onClose }: Props) {
   const [quantity, setQuantity] = useState("1");
+  const out = product.stock < 1;
   const refresh = useRefreshShop();
-  const { data: description = "" } = useQuery({
+  const { data: details } = useQuery({
     queryKey: ["shop", "product-description", product.id],
     queryFn: async () => {
-      const { data, error } = await supabase.from("shop_products").select("description").eq("id", product.id).maybeSingle();
+      const { data, error } = await supabase.from("shop_products").select("description,shop_departments(name)").eq("id", product.id).maybeSingle();
       if (error) throw error;
-      return data?.description?.trim() ?? "";
+      return { description: data?.description?.trim() ?? "", department: data?.shop_departments?.name ?? "" };
     },
     retry: false,
   });
@@ -46,6 +47,7 @@ export function GroomerSellPanel({ product, onClose }: Props) {
 
   const save = useMutation({
     mutationFn: async () => {
+      if (product.stock < 1) throw new Error("Out of stock, can't be sold");
       const { error } = await supabase.rpc("shop_record_sale", {
         _product: product.id,
         _quantity: Number(quantity),
@@ -69,7 +71,7 @@ export function GroomerSellPanel({ product, onClose }: Props) {
     <Drawer open onOpenChange={(open) => { if (!open && !save.isPending) onClose(); }}>
       <DrawerContent className="mx-auto max-w-lg rounded-t-[2rem] border-border bg-background">
         <DrawerHeader className="px-5 text-left">
-          <DrawerTitle className="font-heading text-2xl">Record a sale</DrawerTitle>
+          <DrawerTitle className="font-heading text-2xl">{out ? "Product details" : "Record a sale"}</DrawerTitle>
           <DrawerDescription>{product.name}</DrawerDescription>
         </DrawerHeader>
         <div className="flex items-center gap-4 px-5">
@@ -82,14 +84,17 @@ export function GroomerSellPanel({ product, onClose }: Props) {
           </div>
           <div className="min-w-0">
             <p className="truncate font-heading text-lg">{product.short_name}</p>
+            {details?.department && <p className="text-sm text-muted-foreground">{details.department}</p>}
             <p className="text-2xl font-extrabold text-success">{gbp(product.shelf_price)}</p>
             <p className="text-sm font-semibold text-muted-foreground">Stock: {product.stock}</p>
+            {out && <p className="text-sm font-bold text-destructive">Out of stock</p>}
           </div>
         </div>
-        <form className="space-y-4 px-5 py-5" onSubmit={(event) => { event.preventDefault(); save.mutate(); }}>
-          {description && (
-            <p data-testid="groomer-product-description" className="whitespace-pre-line rounded-2xl bg-secondary/50 px-4 py-3 text-sm leading-relaxed text-foreground/80">{description}</p>
+        <form className="space-y-4 px-5 py-5" onSubmit={(event) => { event.preventDefault(); if (!out) save.mutate(); }}>
+          {details?.description && (
+            <p data-testid="groomer-product-description" className="whitespace-pre-line rounded-2xl bg-secondary/50 px-4 py-3 text-sm leading-relaxed text-foreground/80">{details.description}</p>
           )}
+          {!out && <>
           <div className="space-y-2">
             <Label htmlFor="groomer-sale-quantity">Quantity</Label>
             <Select value={quantity} onValueChange={setQuantity}>
@@ -102,9 +107,10 @@ export function GroomerSellPanel({ product, onClose }: Props) {
             </Select>
           </div>
           <p className="text-sm text-muted-foreground">Total: <span className="text-base font-bold text-foreground">{gbp(Number(quantity) * product.shelf_price)}</span></p>
+          </>}
           <DrawerFooter className="px-0 pb-0">
             <Button type="submit" size="lg" className="h-12 w-full rounded-full text-base" disabled={save.isPending || product.stock < 1}>
-              {save.isPending ? "Saving…" : "Confirm sale"}
+              {out ? "Out of stock, can't be sold" : save.isPending ? "Saving…" : "Confirm sale"}
             </Button>
             <Button type="button" variant="ghost" className="w-full" onClick={onClose} disabled={save.isPending}>Cancel</Button>
           </DrawerFooter>

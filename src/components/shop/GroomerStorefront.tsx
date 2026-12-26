@@ -11,7 +11,7 @@ import { shopError } from "./shopData";
 export function GroomerStorefront() {
   const { data: products = [], isLoading, error, refetch } = useGroomerProducts();
   const [selectedId, setSelectedId] = useState<string | null>(null);
-  const selected = products.find((product) => product.id === selectedId && product.stock > 0) ?? null;
+  const selected = products.find((product) => product.id === selectedId) ?? null;
 
   const selectProduct = (product: GroomerProduct) => setSelectedId(product.id);
 
