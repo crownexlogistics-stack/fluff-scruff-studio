@@ -52,6 +52,7 @@ const mainNavItems = [
   { title: "Services", url: "/services", icon: Scissors },
   { title: "Add-Ons", url: "/add-ons", icon: Sparkles },
   { title: "Gift Vouchers", url: "/gift-vouchers", icon: Gift },
+  { title: "Shop", url: "/shop", icon: ShoppingCart },
   { title: "Blacklist", url: "/blacklist", icon: Ban },
 ];
 

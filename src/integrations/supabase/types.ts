@@ -4196,6 +4196,231 @@ export type Database = {
           },
         ]
       }
+      shop_product_costs: {
+        Row: {
+          cost_price: number
+          product_id: string
+          updated_at: string
+        }
+        ComputedFields: never
+        Insert: {
+          cost_price: number
+          product_id: string
+          updated_at?: string
+        }
+        Update: {
+          cost_price?: number
+          product_id?: string
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "shop_product_costs_product_id_fkey"
+            columns: ["product_id"]
+            isOneToOne: true
+            referencedRelation: "shop_products"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      shop_products: {
+        Row: {
+          created_at: string
+          id: string
+          is_archived: boolean
+          low_stock_threshold: number
+          name: string
+          photo_path: string | null
+          shelf_price: number
+          short_name: string
+          updated_at: string
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          id?: string
+          is_archived?: boolean
+          low_stock_threshold?: number
+          name: string
+          photo_path?: string | null
+          shelf_price: number
+          short_name: string
+          updated_at?: string
+        }
+        Update: {
+          created_at?: string
+          id?: string
+          is_archived?: boolean
+          low_stock_threshold?: number
+          name?: string
+          photo_path?: string | null
+          shelf_price?: number
+          short_name?: string
+          updated_at?: string
+        }
+        Relationships: []
+      }
+      shop_restocks: {
+        Row: {
+          created_at: string
+          created_by: string | null
+          created_by_name: string
+          id: string
+          note: string | null
+          product_id: string
+          quantity: number
+          restock_date: string
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          created_by?: string | null
+          created_by_name?: string
+          id?: string
+          note?: string | null
+          product_id: string
+          quantity: number
+          restock_date?: string
+        }
+        Update: {
+          created_at?: string
+          created_by?: string | null
+          created_by_name?: string
+          id?: string
+          note?: string | null
+          product_id?: string
+          quantity?: number
+          restock_date?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "shop_restocks_product_id_fkey"
+            columns: ["product_id"]
+            isOneToOne: false
+            referencedRelation: "shop_products"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      shop_sales: {
+        Row: {
+          corrected_at: string | null
+          corrected_by: string | null
+          corrected_by_name: string | null
+          correction_note: string | null
+          id: string
+          original_quantity: number
+          product_id: string
+          quantity: number
+          recorded_by: string | null
+          sold_at: string
+          sold_by_name: string
+          sold_by_staff_id: string | null
+          unit_cost: number
+          unit_price: number
+          voided_at: string | null
+        }
+        ComputedFields: never
+        Insert: {
+          corrected_at?: string | null
+          corrected_by?: string | null
+          corrected_by_name?: string | null
+          correction_note?: string | null
+          id?: string
+          original_quantity: number
+          product_id: string
+          quantity: number
+          recorded_by?: string | null
+          sold_at?: string
+          sold_by_name: string
+          sold_by_staff_id?: string | null
+          unit_cost?: number
+          unit_price: number
+          voided_at?: string | null
+        }
+        Update: {
+          corrected_at?: string | null
+          corrected_by?: string | null
+          corrected_by_name?: string | null
+          correction_note?: string | null
+          id?: string
+          original_quantity?: number
+          product_id?: string
+          quantity?: number
+          recorded_by?: string | null
+          sold_at?: string
+          sold_by_name?: string
+          sold_by_staff_id?: string | null
+          unit_cost?: number
+          unit_price?: number
+          voided_at?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "shop_sales_product_id_fkey"
+            columns: ["product_id"]
+            isOneToOne: false
+            referencedRelation: "shop_products"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "shop_sales_sold_by_staff_id_fkey"
+            columns: ["sold_by_staff_id"]
+            isOneToOne: false
+            referencedRelation: "staff"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "shop_sales_sold_by_staff_id_fkey"
+            columns: ["sold_by_staff_id"]
+            isOneToOne: false
+            referencedRelation: "staff_public"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      shop_stock_adjustments: {
+        Row: {
+          created_at: string
+          created_by: string | null
+          created_by_name: string
+          id: string
+          note: string | null
+          product_id: string
+          quantity_change: number
+          reason: string
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          created_by?: string | null
+          created_by_name?: string
+          id?: string
+          note?: string | null
+          product_id: string
+          quantity_change: number
+          reason: string
+        }
+        Update: {
+          created_at?: string
+          created_by?: string | null
+          created_by_name?: string
+          id?: string
+          note?: string | null
+          product_id?: string
+          quantity_change?: number
+          reason?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "shop_stock_adjustments_product_id_fkey"
+            columns: ["product_id"]
+            isOneToOne: false
+            referencedRelation: "shop_products"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       site_config: {
         Row: {
           key: string
@@ -5085,6 +5310,89 @@ export type Database = {
         }
       }
       reset_booking_checkout: { Args: { _booking_id: string }; Returns: number }
+      shop_actor_name: { Args: Record<PropertyKey, never>; Returns: string }
+      shop_add_stock: {
+        Args: {
+          _date?: string
+          _note?: string
+          _product: string
+          _quantity: number
+        }
+        Returns: number
+      }
+      shop_adjust_stock: {
+        Args: {
+          _change: number
+          _note?: string
+          _product: string
+          _reason: string
+        }
+        Returns: number
+      }
+      shop_correct_sale: {
+        Args: { _new_quantity: number; _note: string; _sale: string }
+        Returns: number
+      }
+      shop_is_admin: { Args: Record<PropertyKey, never>; Returns: boolean }
+      shop_is_staff: { Args: Record<PropertyKey, never>; Returns: boolean }
+      shop_my_recent_sales: {
+        Args: Record<PropertyKey, never>
+        Returns: {
+          id: string
+          product_id: string
+          product_name: string
+          quantity: number
+          sold_at: string
+          unit_price: number
+          voided_at: string
+        }[]
+      }
+      shop_record_sale: {
+        Args: { _product: string; _quantity?: number; _sold_by?: string }
+        Returns: number
+      }
+      shop_sales_report: {
+        Args: { _from: string; _to: string }
+        Returns: {
+          key: string
+          kind: string
+          label: string
+          profit: number
+          revenue: number
+          units: number
+        }[]
+      }
+      shop_save_product: {
+        Args: {
+          _cost_price: number
+          _id: string
+          _low_stock_threshold: number
+          _name: string
+          _opening_stock?: number
+          _shelf_price: number
+          _short_name: string
+        }
+        Returns: string
+      }
+      shop_stock_levels: {
+        Args: Record<PropertyKey, never>
+        Returns: {
+          product_id: string
+          stock: number
+        }[]
+      }
+      shop_stock_of: { Args: { _product: string }; Returns: number }
+      shop_storefront: {
+        Args: Record<PropertyKey, never>
+        Returns: {
+          id: string
+          name: string
+          photo_path: string
+          shelf_price: number
+          short_name: string
+          stock: number
+        }[]
+      }
       submit_phone_intake: {
         Args: { _attachments: Json; _details: Json; _token: string }
         Returns: undefined
