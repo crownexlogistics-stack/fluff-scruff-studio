@@ -17,27 +17,29 @@ interface GroomerLayoutProps {
 }
 
 const groomerNavGroups = [
-  { label: "My work", items: [
+  { label: "Today", tone: "orange", items: [
     { title: "My Day", url: "/portal", icon: Home },
     { title: "Assistant", url: "/portal/assistant", icon: Sparkles },
     { title: "My Bookings", url: "/portal/bookings", icon: CalendarDays },
-    { title: "Customer Messages", url: "/portal/messages", icon: MessageSquare, badge: "sms" as const },
-    { title: "Email Inbox", url: "/portal/inbox", icon: Inbox },
     { title: "Needs Me", url: "/ai-inbox", icon: PhoneForwarded, badge: "ai" as const },
-    { title: "Specialty Grooming", url: "/specialty-grooming", icon: Scissors },
-    { title: "Phone Intakes", url: "/phone-intakes", icon: PhoneForwarded },
   ]},
-  { label: "My results", items: [
-    { title: "My Earnings", url: "/portal/finance", icon: PoundSterling },
-    { title: "Blocked Customers", url: "/blacklist", icon: Ban },
-  ]},
-  { label: "Tools", items: [
+  { label: "Salon floor", tone: "green", items: [
+    { title: "Shop", url: "/shop", icon: ShoppingBag },
     { title: "Packages", url: "/admin/packages", icon: Package },
     { title: "Requests", url: "/portal/purchases", icon: ShoppingCart },
-    { title: "Shop", url: "/shop", icon: ShoppingBag },
+    { title: "My Earnings", url: "/portal/finance", icon: PoundSterling },
+  ]},
+  { label: "Customers", tone: "blue", items: [
+    { title: "Customer Messages", url: "/portal/messages", icon: MessageSquare, badge: "sms" as const },
+    { title: "Email Inbox", url: "/portal/inbox", icon: Inbox },
+    { title: "Phone Intakes", url: "/phone-intakes", icon: PhoneForwarded },
+    { title: "Specialty Grooming", url: "/specialty-grooming", icon: Scissors },
+  ]},
+  { label: "Reference", tone: "purple", items: [
     { title: "Breeds", url: "/portal/breeds", icon: Dog },
     { title: "Documents", url: "/portal/documents", icon: FileText },
     { title: "Placements", url: "/placements", icon: GraduationCap },
+    { title: "Blocked Customers", url: "/blacklist", icon: Ban, tone: "grey" },
   ]},
 ];
 
@@ -73,8 +75,14 @@ export function GroomerLayout({ children }: GroomerLayoutProps) {
           <p className="mt-0.5 text-[9px] font-bold uppercase tracking-[0.18em] text-primary">Staff portal</p>
         </div>
       </div>
-      <nav className="flex-1 overflow-y-auto px-3 py-4">
-        {groomerNavGroups.map((group, groupIndex) => (
+      <nav className="min-h-0 flex-1 overflow-y-auto px-3 py-4" style={{
+        "--groomer-nav-orange": "var(--primary)",
+        "--groomer-nav-green": "145 45% 65%",
+        "--groomer-nav-blue": "210 65% 72%",
+        "--groomer-nav-purple": "265 50% 76%",
+        "--groomer-nav-grey": "var(--sidebar-foreground)",
+      } as React.CSSProperties}>
+        {groomerNavGroups.filter((group) => group.items.length > 0).map((group, groupIndex) => (
           <div key={group.label} className={groupIndex > 0 ? "mt-5 border-t border-sidebar-border pt-4" : ""}>
             <p className="px-3 pb-2 text-[9px] font-bold uppercase tracking-[0.16em] text-sidebar-foreground/40">{group.label}</p>
             <div className="space-y-1">
@@ -82,10 +90,13 @@ export function GroomerLayout({ children }: GroomerLayoutProps) {
                 const active = isActive(item.url);
                 const badgeKind = "badge" in item ? item.badge : undefined;
                 const badgeCount = badgeKind === "ai" ? aiInboxUnread : badgeKind === "sms" ? totalUnreadSms : 0;
+                const tone = "tone" in item ? item.tone : group.tone;
                 return <Link key={item.url} to={item.url} className={`relative flex min-h-10 items-center gap-3 rounded-lg px-3 py-2 text-sm transition-colors ${active ? "bg-primary/25 text-sidebar-primary-foreground font-bold before:absolute before:left-0 before:top-1.5 before:bottom-1.5 before:w-1 before:rounded-full before:bg-primary" : "text-sidebar-foreground/70 hover:bg-sidebar-accent hover:text-sidebar-primary-foreground"}`}>
-                  <item.icon className={`h-4 w-4 ${active ? "text-primary" : ""}`} />
+                  <span className="grid h-7 w-7 shrink-0 place-items-center rounded-lg" style={{ color: `hsl(var(--groomer-nav-${tone}))`, backgroundColor: `hsl(var(--groomer-nav-${tone}) / 0.12)` }}>
+                    <item.icon className="h-4 w-4" />
+                  </span>
                   <span className="flex-1">{item.title}</span>
-                  {badgeCount > 0 && <Badge variant="destructive" className="h-5 min-w-5 rounded-full px-1.5 text-[10px] font-bold">{badgeCount > 99 ? "99+" : badgeCount}</Badge>}
+                  {badgeCount > 0 && <Badge variant={badgeKind === "ai" ? "destructive" : "secondary"} className={`h-5 min-w-5 rounded-full px-1.5 text-[10px] font-bold ${badgeKind === "sms" ? "bg-sidebar-accent text-sidebar-foreground" : ""}`}>{badgeCount > 99 ? "99+" : badgeCount}</Badge>}
                 </Link>;
               })}
             </div>
