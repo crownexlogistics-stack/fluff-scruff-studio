@@ -56,7 +56,7 @@ import MessagesPage from "./pages/MessagesPage";
 import CouponsPage from "./pages/CouponsPage";
 import CustomerProfilePage from "./pages/CustomerProfilePage";
 import FinancePage from "./pages/FinancePage";
-import ShopPage from "./pages/ShopPage";
+import ShopEntry from "./pages/ShopEntry";
 import { ProtectedRoute } from "./components/ProtectedRoute";
 import { ScrollToTop } from "./components/ScrollToTop";
 import BookingEntryPage from "./pages/BookingEntryPage";
@@ -203,7 +203,7 @@ const App = () => (
           <Route path="/admin/activity-log" element={<ProtectedRoute allowedRoles={["director"]}><ActivityLogPage /></ProtectedRoute>} />
           <Route path="/admin/inbox" element={<ProtectedRoute allowedRoles={["manager", "director"]}><AdminInboxPage /></ProtectedRoute>} />
           <Route path="/admin/ai-receptionist" element={<ProtectedRoute allowedRoles={["director"]}><AIReceptionistPage /></ProtectedRoute>} />
-          <Route path="/shop" element={<ProtectedRoute allowedRoles={["manager", "director"]}><ShopPage /></ProtectedRoute>} />
+          <Route path="/shop" element={<ProtectedRoute allowedRoles={["manager", "director", "groomer"]}><ShopEntry /></ProtectedRoute>} />
           <Route path="/specialty-grooming" element={<ProtectedRoute allowedRoles={["groomer", "manager", "director"]}><SpecialtyGroomingPage /></ProtectedRoute>} />
           <Route path="/phone-intakes" element={<ProtectedRoute allowedRoles={["groomer", "manager", "director"]}><PhoneIntakesPage /></ProtectedRoute>} />
           <Route path="/ai-inbox" element={<ProtectedRoute allowedRoles={["groomer", "manager", "director"]}><AIInboxPage /></ProtectedRoute>} />

@@ -1,4 +1,4 @@
-import { CalendarDays, MessageSquare, Dog, PoundSterling, FileText, LogOut, PawPrint, Package, ShoppingCart, Sparkles, Inbox, PhoneForwarded, GraduationCap, Ban, Menu, Home, Scissors } from "lucide-react";
+import { CalendarDays, MessageSquare, Dog, PoundSterling, FileText, LogOut, PawPrint, Package, ShoppingCart, ShoppingBag, Sparkles, Inbox, PhoneForwarded, GraduationCap, Ban, Menu, Home, Scissors } from "lucide-react";
 import { useNavigate, Link, useLocation } from "react-router-dom";
 import logo from "@/assets/logo-transparent.png";
 import { useAuth } from "@/hooks/useAuth";
@@ -34,6 +34,7 @@ const groomerNavGroups = [
   { label: "Tools", items: [
     { title: "Packages", url: "/admin/packages", icon: Package },
     { title: "Requests", url: "/portal/purchases", icon: ShoppingCart },
+    { title: "Shop", url: "/shop", icon: ShoppingBag },
     { title: "Breeds", url: "/portal/breeds", icon: Dog },
     { title: "Documents", url: "/portal/documents", icon: FileText },
     { title: "Placements", url: "/placements", icon: GraduationCap },

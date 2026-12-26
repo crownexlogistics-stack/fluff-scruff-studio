@@ -31,5 +31,5 @@
 - [x] Replace the "feather" loading animation with grooming scissors.
 
 - [x] Shop phase 1: shop records, private photo storage, admin Shop page (Products, Stock history, Sales, Reports, Adjust stock, admin Record a sale).
-- [ ] Shop phase 2: groomer storefront and tap-to-sell (waits for the owner to approve after testing phase 1).
+- [x] Shop phase 2: groomer storefront and tap-to-sell (built and browser-tested; not published).
 - [ ] Shop phase 3: read-only public page (waits for separate approval).
