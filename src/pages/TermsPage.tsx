@@ -4,6 +4,7 @@ import { ArrowLeft } from "lucide-react";
 import { useQuery } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
 import logo from "@/assets/logo-transparent.png";
+import { cleanTermsHtml } from "@/lib/termsText";
 
 const TermsPage = () => {
   const navigate = useNavigate();
@@ -53,7 +54,7 @@ const TermsPage = () => {
         ) : (
           <div
             className="prose prose-sm max-w-none text-muted-foreground [&_h2]:font-heading [&_h2]:text-lg [&_h2]:font-semibold [&_h2]:text-foreground [&_h2]:mt-8 [&_h2]:mb-3 [&_p]:mb-3 [&_strong]:text-foreground [&_ul]:list-disc [&_ul]:pl-5 [&_li]:mb-1"
-            dangerouslySetInnerHTML={{ __html: content ?? "" }}
+            dangerouslySetInnerHTML={{ __html: cleanTermsHtml(content) }}
           />
         )}
       </main>

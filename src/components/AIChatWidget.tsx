@@ -27,7 +27,7 @@ const WELCOME_MESSAGE: ChatMessage = {
   id: "welcome",
   role: "assistant",
   content:
-    "Woof! 👋 I'm Scruff, your grooming assistant! I can help with breed advice, check availability, or answer any questions about Fluff & Scruff Studio. What can I help you with today? 🐾",
+    "Woof! I'm Scruff, your grooming assistant! I can help with breed advice, check availability, or answer any questions about Fluff & Scruff Studio. What can I help you with today?",
   timestamp: new Date(),
 };
 
@@ -123,7 +123,7 @@ export function AIChatWidget() {
           {
             id: "welcome-back-" + Date.now(),
             role: "assistant",
-            content: "Welcome back! Continuing our chat 🐾",
+            content: "Welcome back! Continuing our chat",
             timestamp: new Date(),
           },
         ]);
@@ -245,7 +245,7 @@ export function AIChatWidget() {
         {
           id: safeUuid(),
           role: "assistant",
-          content: "Oops, I got a bit tangled up! 🐾 Please try again, or give us a call on 01708 606655.",
+          content: "Oops, I got a bit tangled up! Please try again, or give us a call on 01708 606655.",
           timestamp: new Date(),
         },
       ]);

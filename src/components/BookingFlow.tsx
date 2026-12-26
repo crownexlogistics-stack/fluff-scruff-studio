@@ -1,4 +1,5 @@
 import { SpecialtyEnquiryForm } from "@/components/booking/SpecialtyEnquiryForm";
+import { cleanTermsHtml } from "@/lib/termsText";
 import { SEASONAL_KEYS, seasonalSpecialForAddon } from "@/lib/seasonalSpecials";
 import React, { useState, useMemo, useCallback, useRef, useEffect } from "react";
 import { useSearchParams } from "react-router-dom";
@@ -2593,7 +2594,7 @@ export function BookingFlow({ service, onClose, preselectedBreedId, preselectedP
             <ScrollArea className="flex-1 min-h-0 pr-4">
               <div
                 className="prose prose-sm max-w-none text-muted-foreground"
-                dangerouslySetInnerHTML={{ __html: termsContent ?? "" }}
+                dangerouslySetInnerHTML={{ __html: cleanTermsHtml(termsContent) }}
               />
             </ScrollArea>
             <div className="pt-4 border-t">

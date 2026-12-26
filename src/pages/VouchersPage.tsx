@@ -144,7 +144,7 @@ export default function VouchersPage() {
               {occasions.map((o) => (
                 <button key={o} onClick={() => setOccasion(o)}
                   className={cn("rounded-2xl border-2 p-3 text-left transition", occasion === o ? "border-primary bg-primary/5" : "border-border hover:border-primary/40")}>
-                  <span className="text-2xl">{OCCASIONS[o].emoji}</span>
+                  <span aria-hidden className="flex h-8 items-center text-primary">{(() => { const TileIcon = OCCASIONS[o].Icon; return <TileIcon className="h-6 w-6" />; })()}</span>
                   <p className="font-semibold text-sm mt-1">{OCCASIONS[o].label}</p>
                   <p className="text-xs text-muted-foreground">{OCCASIONS[o].tagline}</p>
                 </button>

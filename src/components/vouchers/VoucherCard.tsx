@@ -1,14 +1,15 @@
 import { forwardRef } from "react";
+import { Cake, Ghost, PawPrint, TreePine, type LucideIcon } from "lucide-react";
 import logo from "@/assets/logo-transparent.png";
 import { cn } from "@/lib/utils";
 
 export type VoucherOccasion = "classic" | "birthday" | "halloween" | "christmas";
 
-export const OCCASIONS: Record<VoucherOccasion, { label: string; tagline: string; emoji: string; className: string; accent: string }> = {
-  classic: { label: "Gift Card", tagline: "Classic Fluff & Scruff", emoji: "🐾", className: "voucher-classic", accent: "text-primary" },
-  birthday: { label: "Birthday Paws", tagline: "A pamper for the birthday pup", emoji: "🎂", className: "voucher-birthday", accent: "text-voucher-gold" },
-  halloween: { label: "Halloween Special", tagline: "Spooky pamper treat", emoji: "🎃", className: "voucher-halloween", accent: "text-primary" },
-  christmas: { label: "Festive Gift Card", tagline: "Merry Christmas & festive paws", emoji: "🎄", className: "voucher-christmas", accent: "text-voucher-gold" },
+export const OCCASIONS: Record<VoucherOccasion, { label: string; tagline: string; emoji: string; Icon: LucideIcon; className: string; accent: string }> = {
+  classic: { label: "Gift Card", tagline: "Classic Fluff & Scruff", emoji: "🐾", Icon: PawPrint, className: "voucher-classic", accent: "text-primary" },
+  birthday: { label: "Birthday Paws", tagline: "A pamper for the birthday pup", emoji: "🎂", Icon: Cake, className: "voucher-birthday", accent: "text-voucher-gold" },
+  halloween: { label: "Halloween Special", tagline: "Spooky pamper treat", emoji: "🎃", Icon: Ghost, className: "voucher-halloween", accent: "text-primary" },
+  christmas: { label: "Festive Gift Card", tagline: "Merry Christmas & festive paws", emoji: "🎄", Icon: TreePine, className: "voucher-christmas", accent: "text-voucher-gold" },
 };
 
 interface Props {
@@ -41,7 +42,7 @@ export const VoucherCard = forwardRef<HTMLDivElement, Props>(({ occasion, amount
     >
       {/* sheen + paw watermark */}
       <div className="absolute inset-0 bg-[linear-gradient(115deg,transparent_30%,hsl(0_0%_100%/0.14)_45%,transparent_60%)]" />
-      <div className="absolute -right-6 -bottom-8 text-[9rem] leading-none opacity-[0.07]">🐾</div>
+      <PawPrint aria-hidden className="absolute -right-6 -bottom-8 h-[9rem] w-[9rem] opacity-[0.07]" />
 
       <div className="relative h-full flex flex-col justify-between p-5 sm:p-6">
         <div className="flex items-start justify-between">
@@ -51,7 +52,7 @@ export const VoucherCard = forwardRef<HTMLDivElement, Props>(({ occasion, amount
             </div>
             <div>
               <p className="font-heading text-lg leading-none">Fluff &amp; Scruff</p>
-              <p className={cn("text-[10px] uppercase tracking-[0.2em] mt-1", o.accent)}>{o.emoji} {o.label}</p>
+              <p className={cn("text-[10px] uppercase tracking-[0.2em] mt-1", o.accent)}><o.Icon aria-hidden className="inline-block h-[1em] w-[1em] align-[-0.125em] mr-[0.3em]" />{o.label}</p>
             </div>
           </div>
           <p className={cn("font-heading text-2xl sm:text-3xl", o.accent)}>{amount != null ? `£${amount.toFixed(amount % 1 ? 2 : 0)}` : "£—"}</p>

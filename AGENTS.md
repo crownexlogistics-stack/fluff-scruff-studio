@@ -10,3 +10,4 @@
 - Shop (reception product sales) is self-contained: tables and functions are prefixed shop_, UI lives in src/pages/ShopPage.tsx and src/components/shop/, maths in src/lib/shop.ts; stock and sales change only through the shop_* database functions, cost price lives only in shop_product_costs, and existing features are never edited for it — why: the owner requires the Shop to be add-only and groomers must never be able to read cost or alter stock.
 
 - Customer top bars use src/components/CustomerMenu.tsx; its Radix dialog portals to document.body with fixed viewport positioning — why: sticky and transformed headers must never trap the menu or move page content.
+- Terms & Conditions HTML from site_config is shown to customers only through cleanTermsHtml (src/lib/termsText.ts) — why: the saved text contains stray \" and \n escape characters that must never be displayed; the saved data stays untouched.

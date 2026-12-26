@@ -11,7 +11,7 @@ import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/hooks/useAuth";
 import { useUserRole } from "@/hooks/useUserRole";
 import { Link } from "react-router-dom";
-import { ArrowLeft, Check, Bath, Scissors, Medal, ClipboardList, Phone, CalendarDays, Dog, Users, Trophy, GraduationCap, MapPin, PawPrint, Star, CheckCircle2 } from "lucide-react";
+import { ArrowLeft, Check, Bath, Scissors, Award, FileText, Phone, Calendar, Dog, Users, Trophy, GraduationCap, MapPin, PawPrint, Star, CheckCircle2 } from "lucide-react";
 import { toast } from "sonner";
 
 const fadeUp = {
@@ -220,7 +220,7 @@ export default function AcademyPage() {
       ],
     },
     {
-      Icon: Medal,
+      Icon: Award,
       title: "Pro Skills Workshop",
       duration: "Full Day • Qualified Groomers Only",
       price: "£180",
@@ -231,9 +231,9 @@ export default function AcademyPage() {
   ];
 
   const steps = [
-    { Icon: ClipboardList, title: "Apply Online", desc: "Fill in the short form below telling us which programme interests you and a little about yourself." },
+    { Icon: FileText, title: "Apply Online", desc: "Fill in the short form below telling us which programme interests you and a little about yourself." },
     { Icon: Phone, title: "We'll Be In Touch", desc: "We'll contact you within 48 hours to discuss your goals and confirm your spot." },
-    { Icon: CalendarDays, title: "Pick Your Date", desc: "Choose a date that works for you. Small groups mean flexible scheduling." },
+    { Icon: Calendar, title: "Pick Your Date", desc: "Choose a date that works for you. Small groups mean flexible scheduling." },
     { Icon: Scissors, title: "Come & Groom", desc: "Arrive at our Hornchurch studio. Everything is set up and waiting for you." },
   ];
 
@@ -499,7 +499,7 @@ export default function AcademyPage() {
             </motion.div>
             <motion.div variants={fadeUp}>
               <p className="text-muted-foreground leading-relaxed mb-4">
-                You won't be learning in a classroom or a training centre. Fluff &amp; Scruff Studio is a fully equipped, busy working salon in Hornchurch, Essex — where real dogs come for professional grooms every single day.
+                You won't be learning in a classroom or a training centre. Fluff &amp; Scruff Studio is a fully equipped, busy working salon in Hornchurch — where real dogs come for professional grooms every single day.
               </p>
               <p className="text-muted-foreground leading-relaxed mb-6">
                 Our studio has everything you need: professional baths, high-velocity dryers, top-of-the-range scissors and clippers, and an instructor who grooms for a living.
@@ -539,7 +539,7 @@ export default function AcademyPage() {
             Your grooming journey starts here.
           </h2>
           <p className="text-lg mb-8" style={{ color: "rgba(255,255,255,0.85)" }}>
-            Small groups. Real dogs. Real skills. Hornchurch, Essex.
+            Small groups. Real dogs. Real skills. Hornchurch.
           </p>
           <Button size="lg" className="text-base px-10 py-6 rounded-2xl font-bold" style={{ background: "white", color: "hsl(18, 100%, 60%)" }} onClick={() => scrollTo(coursesRef)}>
             View Programmes
