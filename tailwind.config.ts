@@ -14,7 +14,7 @@ export default {
     },
     extend: {
       fontFamily: {
-        heading: ["'Fredoka One'", "cursive"],
+        heading: ["var(--font-heading)"],
         body: ["'Nunito'", "sans-serif"],
       },
       colors: {

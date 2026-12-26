@@ -367,7 +367,7 @@ export default function BookingSuccessPage() {
             animate={{ opacity: 1, y: 0 }}
             transition={{ delay: 0.8, type: "spring", stiffness: 300, damping: 25 }}
             className="rounded-2xl p-4 border"
-            style={{ backgroundColor: "#FFF3E0", borderColor: "#FF6B35" }}
+            style={{ backgroundColor: "#FFF3E0", borderColor: "hsl(var(--primary))" }}
           >
             <p className="text-sm font-semibold text-foreground mb-1">Welcome back to Fluff & Scruff!</p>
             <p className="text-xs text-muted-foreground leading-relaxed">

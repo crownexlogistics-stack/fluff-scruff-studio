@@ -36,7 +36,7 @@ export function ServiceJourney({ services, onSelectService }: ServiceJourneyProp
               className="w-full text-left group transition-all duration-300"
             >
               <div
-                className="flex overflow-hidden bg-card hover:shadow-lg transition-all duration-300 active:scale-[0.98] shadow-[0_4px_20px_rgba(0,0,0,0.06)]"
+                className="flex overflow-hidden bg-card hover:shadow-lg transition-all duration-300 active:scale-[0.98] shadow-[0_8px_30px_-6px_rgba(45,27,14,0.05)]"
                 style={{ borderRadius: '24px' }}
               >
                 {/* Image LEFT */}

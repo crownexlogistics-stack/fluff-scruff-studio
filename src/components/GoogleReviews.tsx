@@ -54,7 +54,7 @@ export function GoogleReviews() {
 
   if (loading) {
     return (
-      <section className="py-12 sm:py-16" style={{ background: 'hsl(43 100% 50%)' }}>
+      <section className="py-12 sm:py-16" style={{ background: 'hsl(var(--gold))' }}>
         <div className="max-w-6xl mx-auto px-4 sm:px-6">
           <div className="text-center mb-8">
             <p className="text-white font-body text-xs uppercase tracking-[0.25em] mb-2 flex items-center justify-center gap-2">
@@ -64,7 +64,7 @@ export function GoogleReviews() {
           </div>
           <div className="grid md:grid-cols-3 gap-4 max-w-4xl mx-auto">
             {[1, 2, 3].map((i) => (
-              <div key={i} className="p-5 bg-card animate-pulse shadow-[0_4px_20px_rgba(0,0,0,0.06)]" style={{ borderRadius: '20px' }}>
+              <div key={i} className="p-5 bg-card animate-pulse shadow-[0_8px_30px_-6px_rgba(45,27,14,0.05)]" style={{ borderRadius: '20px' }}>
                 <div className="h-4 bg-accent/10 rounded w-24 mb-4" />
                 <div className="h-3 bg-accent/10 rounded w-full mb-2" />
                 <div className="h-3 bg-accent/10 rounded w-3/4" />
@@ -82,7 +82,7 @@ export function GoogleReviews() {
   const googleMapsUrl = `https://search.google.com/local/reviews?placeid=${data.placeId}`;
 
   return (
-    <section className="py-12 sm:py-16" style={{ background: 'hsl(43 100% 50%)' }}>
+    <section className="py-12 sm:py-16" style={{ background: 'hsl(var(--gold))' }}>
       <div className="max-w-6xl mx-auto px-4 sm:px-6">
         <div className="text-center mb-8">
           <p className="text-white font-body text-xs uppercase tracking-[0.25em] mb-2 flex items-center justify-center gap-2">
@@ -114,7 +114,7 @@ export function GoogleReviews() {
               href={googleMapsUrl}
               target="_blank"
               rel="noopener noreferrer"
-              className="relative flex-shrink-0 w-72 md:w-auto snap-start p-5 bg-card hover:shadow-lg transition-all group shadow-[0_4px_20px_rgba(0,0,0,0.06)]"
+              className="relative flex-shrink-0 w-72 md:w-auto snap-start p-5 bg-card hover:shadow-lg transition-all group shadow-[0_8px_30px_-6px_rgba(45,27,14,0.05)]"
               style={{ borderRadius: '20px' }}
             >
               <Quote className="h-7 w-7 text-accent/15 absolute top-4 right-4" />

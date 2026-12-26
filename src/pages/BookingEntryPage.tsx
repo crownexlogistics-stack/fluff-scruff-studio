@@ -355,7 +355,7 @@ const BookingEntryPage = () => {
                 <div className="space-y-3">
                   <button
                     onClick={() => setAuthMode("login")}
-                    className="w-full bg-card p-5 text-left hover:shadow-lg transition-all duration-300 group shadow-[0_4px_20px_rgba(0,0,0,0.06)]"
+                    className="w-full bg-card p-5 text-left hover:shadow-lg transition-all duration-300 group shadow-[0_8px_30px_-6px_rgba(45,27,14,0.05)]"
                     style={{ borderRadius: '24px' }}
                   >
                     <div className="flex items-center gap-4">
@@ -372,7 +372,7 @@ const BookingEntryPage = () => {
 
                   <button
                     onClick={() => { setNewCustomerBooking(true); if (hasSpecificService) setNewCustomerService(serviceParam); }}
-                    className="w-full bg-card p-5 text-left hover:shadow-lg transition-all duration-300 group shadow-[0_4px_20px_rgba(0,0,0,0.06)]"
+                    className="w-full bg-card p-5 text-left hover:shadow-lg transition-all duration-300 group shadow-[0_8px_30px_-6px_rgba(45,27,14,0.05)]"
                     style={{ borderRadius: '24px' }}
                   >
                     <div className="flex items-center gap-4">

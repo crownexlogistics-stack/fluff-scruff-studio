@@ -11,3 +11,5 @@
 
 - Customer top bars use src/components/CustomerMenu.tsx; its Radix dialog portals to document.body with fixed viewport positioning — why: sticky and transformed headers must never trap the menu or move page content.
 - Terms & Conditions HTML from site_config is shown to customers only through cleanTermsHtml (src/lib/termsText.ts) — why: the saved text contains stray \" and \n escape characters that must never be displayed; the saved data stays untouched.
+- The customer website look is the `.customer-site` token scope in src/index.css, put on <html> only for the routes in src/lib/customerSite.ts (plus the chat widget and customer menu); customer files read colours and the heading font from tokens, never fixed hex — why: the staff portal shares the base tokens and must keep its original look.
+

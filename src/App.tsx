@@ -60,6 +60,7 @@ import ShopEntry from "./pages/ShopEntry";
 import SalonShopPage from "./pages/SalonShopPage";
 import { ProtectedRoute } from "./components/ProtectedRoute";
 import { ScrollToTop } from "./components/ScrollToTop";
+import { CustomerSiteScope } from "./components/CustomerSiteScope";
 import BookingEntryPage from "./pages/BookingEntryPage";
 import TermsPage from "./pages/TermsPage";
 import BookingSuccessPage from "./pages/BookingSuccessPage";
@@ -119,6 +120,7 @@ const App = () => (
       <Sonner />
       <BrowserRouter>
         <ScrollToTop />
+        <CustomerSiteScope />
         <RouteTracker />
         <Routes>
           {/* Public */}

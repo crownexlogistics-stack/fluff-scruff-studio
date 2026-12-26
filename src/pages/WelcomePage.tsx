@@ -122,7 +122,7 @@ export default function WelcomePage() {
 
         <h1
           className="text-3xl font-bold"
-          style={{ fontFamily: "'Fredoka One', 'Nunito', sans-serif", color: "#1a1a1a" }}
+          style={{ fontFamily: "var(--font-heading)", fontWeight: "var(--font-heading-weight)" as never, color: "#1a1a1a" }}
         >
           Almost there!
         </h1>
@@ -168,7 +168,7 @@ export default function WelcomePage() {
               backgroundColor: "#F97316",
               color: "#ffffff",
               borderRadius: "30px",
-              fontFamily: "'Fredoka One', 'Nunito', sans-serif",
+              fontFamily: "var(--font-heading)", fontWeight: "var(--font-heading-weight)" as never,
               fontSize: "16px",
             }}
           >

@@ -1607,12 +1607,12 @@ export function BookingFlow({ service, onClose, preselectedBreedId, preselectedP
                   <h2 className="text-xl sm:text-3xl font-heading text-foreground leading-tight">Which kind of full groom?</h2>
                 </div>
                 <div className="space-y-4">
-                  <button onClick={() => { setGroomChoice(null); handleSubSelect("Full Groom"); }} className="w-full text-left bg-card rounded-3xl p-5 shadow-[0_4px_20px_rgba(0,0,0,0.06)] hover:shadow-lg active:scale-[0.98] transition-all">
+                  <button onClick={() => { setGroomChoice(null); handleSubSelect("Full Groom"); }} className="w-full text-left bg-card rounded-3xl p-5 shadow-[0_8px_30px_-6px_rgba(45,27,14,0.05)] hover:shadow-lg active:scale-[0.98] transition-all">
                     <h3 className="font-heading text-lg text-foreground">Standard Pet Groom</h3>
                     <p className="text-sm text-muted-foreground mt-1">Our everyday full groom: bath, blow-dry, a neat breed-standard pet trim and nail trim. This is the industry-standard pet groom and books straight into the calendar.</p>
                     <p className="text-xs text-muted-foreground mt-2">Show trims, hand stripping and special styles aren't included in a standard slot.</p>
                   </button>
-                  <button onClick={() => setGroomChoice("specialty")} className="w-full text-left bg-card rounded-3xl p-5 shadow-[0_4px_20px_rgba(0,0,0,0.06)] hover:shadow-lg active:scale-[0.98] transition-all">
+                  <button onClick={() => setGroomChoice("specialty")} className="w-full text-left bg-card rounded-3xl p-5 shadow-[0_8px_30px_-6px_rgba(45,27,14,0.05)] hover:shadow-lg active:scale-[0.98] transition-all">
                     <h3 className="font-heading text-lg text-foreground">Specialty Groom</h3>
                     <p className="text-sm text-muted-foreground mt-1">Something specific in mind, like a show-style trim, hand stripping or a particular look? Send us the details and photos and a groomer will get back to you about time and price.</p>
                   </button>
@@ -1639,7 +1639,7 @@ export function BookingFlow({ service, onClose, preselectedBreedId, preselectedP
                       : getPosition(opt.label, opt.defaultPosition);
                     return (
                       <button key={opt.label} onClick={ADJUST_MODE ? undefined : () => (opt.label === "Full Groom" ? setGroomChoice("choose") : handleSubSelect(opt.label))} className="w-full text-left group transition-all duration-300">
-                        <div className="flex overflow-hidden bg-card hover:shadow-lg transition-all duration-300 active:scale-[0.98] shadow-[0_4px_20px_rgba(0,0,0,0.06)]" style={{ borderRadius: '24px' }}>
+                        <div className="flex overflow-hidden bg-card hover:shadow-lg transition-all duration-300 active:scale-[0.98] shadow-[0_8px_30px_-6px_rgba(45,27,14,0.05)]" style={{ borderRadius: '24px' }}>
                           <div className="relative w-[110px] shrink-0 overflow-hidden">
                             <img src={opt.image} alt={opt.label} className="w-full h-full object-cover" style={{ objectPosition: pos, minHeight: '120px', cursor: ADJUST_MODE ? 'grab' : undefined, touchAction: ADJUST_MODE ? 'none' : undefined }}
                               onPointerDown={ADJUST_MODE ? (e) => { (e.target as HTMLElement).setPointerCapture(e.pointerId); dragRef.current = { idx, startX: e.clientX, startY: e.clientY, origX: adjustPositions[idx].x, origY: adjustPositions[idx].y }; } : undefined}
@@ -1975,7 +1975,7 @@ export function BookingFlow({ service, onClose, preselectedBreedId, preselectedP
                       <button
                         onClick={handleFindNextAvailable}
                         disabled={searchingNext}
-                        className="w-full sm:w-auto px-6 py-4 rounded-2xl bg-[#FF6B35] text-white font-heading text-base shadow-lg shadow-[#FF6B35]/30 hover:brightness-110 active:scale-[0.98] transition disabled:opacity-70"
+                        className="w-full sm:w-auto px-6 py-4 rounded-2xl bg-primary text-white font-heading text-base shadow-lg shadow-primary/25 hover:brightness-110 active:scale-[0.98] transition disabled:opacity-70"
                       >
                         {searchingNext ? "Searching for availability…" : "→ Find Next Available Date"}
                       </button>
@@ -2024,7 +2024,7 @@ export function BookingFlow({ service, onClose, preselectedBreedId, preselectedP
                               <button
                                 onClick={handleFindNextAvailable}
                                 disabled={searchingNext}
-                                className="w-full sm:w-auto px-6 py-4 rounded-2xl bg-[#FF6B35] text-white font-heading text-base shadow-lg shadow-[#FF6B35]/30 hover:brightness-110 active:scale-[0.98] transition disabled:opacity-70"
+                                className="w-full sm:w-auto px-6 py-4 rounded-2xl bg-primary text-white font-heading text-base shadow-lg shadow-primary/25 hover:brightness-110 active:scale-[0.98] transition disabled:opacity-70"
                               >
                                 {searchingNext ? "Searching for availability…" : "→ Find Next Available Date"}
                               </button>
@@ -2528,7 +2528,7 @@ export function BookingFlow({ service, onClose, preselectedBreedId, preselectedP
                   </label>
 
                   {/* No Cash Notice */}
-                  <div className="rounded-xl border p-4" style={{ backgroundColor: "#FFF3E0", borderColor: "#FF6B35" }}>
+                  <div className="rounded-xl border p-4" style={{ backgroundColor: "#FFF3E0", borderColor: "hsl(var(--primary))" }}>
                     <p className="text-sm font-medium" style={{ color: "#1a1a1a" }}>
                       We no longer accept cash payments. All payments are taken securely by card online. If you have any questions please call us on{" "}
                       <a href="tel:01708606655" className="underline font-bold">01708 606655</a>.

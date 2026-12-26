@@ -129,7 +129,7 @@ const CustomerHome = () => {
             </h2>
           </div>
 
-          <div className="bg-card p-6 sm:p-8 shadow-[0_4px_20px_rgba(0,0,0,0.06)]" style={{ borderRadius: '28px' }}>
+          <div className="bg-card p-6 sm:p-8 shadow-[0_8px_30px_-6px_rgba(45,27,14,0.05)]" style={{ borderRadius: '28px' }}>
             <span className="inline-block bg-accent/10 text-accent font-body font-bold text-xs px-4 py-1.5 mb-4" style={{ borderRadius: '30px' }}>
               <Home aria-hidden className="inline-block h-[1em] w-[1em] align-[-0.125em] mr-[0.3em]" />Family-Run Business
             </span>
@@ -186,7 +186,7 @@ const CustomerHome = () => {
               href="https://www.google.com/maps/place/138+Hillview+Ave,+Hornchurch+RM11+2DL"
               target="_blank"
               rel="noopener noreferrer"
-              className="bg-card p-5 flex items-start gap-4 hover:shadow-lg transition-all duration-300 no-underline shadow-[0_4px_20px_rgba(0,0,0,0.06)]"
+              className="bg-card p-5 flex items-start gap-4 hover:shadow-lg transition-all duration-300 no-underline shadow-[0_8px_30px_-6px_rgba(45,27,14,0.05)]"
               style={{ borderRadius: '20px' }}
             >
               <div className="flex h-11 w-11 shrink-0 items-center justify-center bg-accent/10" style={{ borderRadius: '12px' }}>
@@ -198,7 +198,7 @@ const CustomerHome = () => {
               </div>
             </a>
             <div
-              className="bg-card p-5 flex items-start gap-4 hover:shadow-lg transition-all duration-300 shadow-[0_4px_20px_rgba(0,0,0,0.06)]"
+              className="bg-card p-5 flex items-start gap-4 hover:shadow-lg transition-all duration-300 shadow-[0_8px_30px_-6px_rgba(45,27,14,0.05)]"
               style={{ borderRadius: '20px' }}
             >
               <div className="flex h-11 w-11 shrink-0 items-center justify-center bg-accent/10" style={{ borderRadius: '12px' }}>
@@ -221,7 +221,7 @@ const CustomerHome = () => {
               </div>
             </div>
             <div
-              className="bg-card p-5 flex items-start gap-4 shadow-[0_4px_20px_rgba(0,0,0,0.06)]"
+              className="bg-card p-5 flex items-start gap-4 shadow-[0_8px_30px_-6px_rgba(45,27,14,0.05)]"
               style={{ borderRadius: '20px' }}
             >
               <div className="flex h-11 w-11 shrink-0 items-center justify-center bg-accent/10" style={{ borderRadius: '12px' }}>
@@ -233,7 +233,7 @@ const CustomerHome = () => {
               </div>
             </div>
           </div>
-          <div className="max-w-2xl mx-auto mt-6 overflow-hidden shadow-[0_4px_20px_rgba(0,0,0,0.06)]" style={{ borderRadius: '20px' }}>
+          <div className="max-w-2xl mx-auto mt-6 overflow-hidden shadow-[0_8px_30px_-6px_rgba(45,27,14,0.05)]" style={{ borderRadius: '20px' }}>
             <iframe
               title="Fluff & Scruff Studio location"
               src="https://maps.google.com/maps?q=138+Hillview+Ave,+Hornchurch+RM11+2DL,+UK&output=embed"

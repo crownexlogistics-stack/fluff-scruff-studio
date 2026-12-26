@@ -66,7 +66,7 @@ export default function UnsubscribePage() {
         width: "100%",
       }}>
         {/* Logo / Brand */}
-        <div style={{ fontSize: "56px", marginBottom: "16px" }}><PawPrint aria-hidden size={56} color="#FF6B35" style={{ display: "inline-block" }} /></div>
+        <div style={{ fontSize: "56px", marginBottom: "16px" }}><PawPrint aria-hidden size={56} style={{ display: "inline-block", color: "hsl(var(--primary))" }} /></div>
         <h1 style={{
           color: "#2D3142",
           fontSize: "24px",
@@ -97,7 +97,7 @@ export default function UnsubscribePage() {
           <div style={{ marginTop: "32px" }}>
             <p style={{ color: "#666", fontSize: "16px", lineHeight: 1.6 }}>
               Something went wrong. Please try again or contact us at{" "}
-              <a href="mailto:info@fluffandscruff.co.uk" style={{ color: "#FF6B35" }}>
+              <a href="mailto:info@fluffandscruff.co.uk" style={{ color: "hsl(var(--primary))" }}>
                 info@fluffandscruff.co.uk
               </a>
             </p>
@@ -145,7 +145,7 @@ export default function UnsubscribePage() {
               style={{
                 background: "none",
                 border: "2px solid #FF6B35",
-                color: "#FF6B35",
+                color: "hsl(var(--primary))",
                 padding: "10px 28px",
                 borderRadius: "8px",
                 fontSize: "14px",
@@ -157,13 +157,13 @@ export default function UnsubscribePage() {
               }}
               onMouseEnter={(e) => {
                 if (!processing) {
-                  e.currentTarget.style.background = "#FF6B35";
+                  e.currentTarget.style.background = "hsl(var(--primary))";
                   e.currentTarget.style.color = "#fff";
                 }
               }}
               onMouseLeave={(e) => {
                 e.currentTarget.style.background = "none";
-                e.currentTarget.style.color = "#FF6B35";
+                e.currentTarget.style.color = "hsl(var(--primary))";
               }}
             >
               {processing ? "Processing..." : "Changed your mind? Resubscribe"}
@@ -184,7 +184,7 @@ export default function UnsubscribePage() {
               margin: "0 auto 20px",
               fontSize: "28px",
             }}>
-              <PartyPopper aria-hidden size={28} color="#FF6B35" />
+              <PartyPopper aria-hidden size={28} style={{ color: "hsl(var(--primary))" }} />
             </div>
             <h2 style={{
               color: "#2D3142",

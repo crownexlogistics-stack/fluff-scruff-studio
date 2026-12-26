@@ -30,7 +30,7 @@ const packages = [
     text: "text-foreground",
     badgeBg: "bg-white/40",
     sessions: 5,
-    customBg: "#FFB800",
+    customBg: "hsl(var(--gold))",
   },
 ];
 
@@ -60,7 +60,7 @@ export function PackageDealsSection() {
               whileInView={{ opacity: 1, y: 0 }}
               viewport={{ once: true, amount: 0.2 }}
               transition={{ duration: 0.5, delay: i * 0.1, ease: [0.16, 1, 0.3, 1] }}
-              className={`relative p-5 sm:p-6 flex flex-col ${pkg.bg} ${pkg.text} shadow-[0_4px_24px_rgba(0,0,0,0.08)] overflow-hidden`}
+              className={`relative p-5 sm:p-6 flex flex-col ${pkg.bg} ${pkg.text} shadow-[0_10px_34px_-8px_rgba(45,27,14,0.06)] overflow-hidden`}
               style={{
                 borderRadius: '24px',
                 ...(pkg.customBg ? { backgroundColor: pkg.customBg } : {}),

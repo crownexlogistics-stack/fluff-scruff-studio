@@ -2,7 +2,7 @@
 @tailwind components;
 @tailwind utilities;
 
-@import url('https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800;900&family=Fredoka+One&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800;900&family=Fredoka+One&family=Fredoka:wght@400..600&display=swap');
 
 @layer base {
   :root {
@@ -106,6 +106,55 @@
     --sidebar-accent-foreground: 220 5% 90%;
     --sidebar-border: 220 10% 18%;
     --sidebar-ring: 18 100% 60%;
+  }
+}
+
+/* Customer website look. Applied to <html> on customer routes (src/lib/customerSite.ts)
+   and to the Scruff chat widget / customer menu; the staff portal never gets this class. */
+@layer base {
+  .customer-site {
+    --primary: 15 76% 46%;
+    --accent: 15 76% 46%;
+    --ring: 15 76% 46%;
+    --warm: 15 76% 46%;
+    --gold: 39 67% 55%;
+    --border: 30 24% 89%;
+    --font-heading: 'Fredoka', 'Fredoka One', cursive;
+    --shadow-ink: 20 60% 12%;
+    --font-heading-weight: 500;
+    /* Fredoka is narrower than Fredoka One; this spacing keeps every heading on the same lines. */
+    --font-heading-tracking: 0.03em;
+  }
+  .customer-site :is(h1, h2, h3, h4):not(.font-body),
+  .customer-site .font-heading {
+    font-weight: var(--font-heading-weight);
+  }
+  .customer-site :is(h1, h2, h3, h4):not(.font-body):not([class*="tracking-"]),
+  .customer-site .font-heading:not([class*="tracking-"]) {
+    letter-spacing: var(--font-heading-tracking);
+  }
+}
+
+@layer components {
+  .customer-site :is(.shadow-sm, .hover\:shadow-sm:hover) {
+    --tw-shadow: 0 2px 12px -2px hsl(var(--shadow-ink) / 0.05);
+    --tw-shadow-colored: 0 2px 12px -2px var(--tw-shadow-color);
+  }
+  .customer-site :is(.shadow-md, .hover\:shadow-md:hover) {
+    --tw-shadow: 0 6px 22px -6px hsl(var(--shadow-ink) / 0.08);
+    --tw-shadow-colored: 0 6px 22px -6px var(--tw-shadow-color);
+  }
+  .customer-site :is(.shadow-lg, .hover\:shadow-lg:hover) {
+    --tw-shadow: 0 12px 34px -10px hsl(var(--shadow-ink) / 0.09);
+    --tw-shadow-colored: 0 12px 34px -10px var(--tw-shadow-color);
+  }
+  .customer-site :is(.shadow-xl, .hover\:shadow-xl:hover) {
+    --tw-shadow: 0 20px 46px -14px hsl(var(--shadow-ink) / 0.1);
+    --tw-shadow-colored: 0 20px 46px -14px var(--tw-shadow-color);
+  }
+  .customer-site .shadow-2xl {
+    --tw-shadow: 0 28px 64px -18px hsl(var(--shadow-ink) / 0.16);
+    --tw-shadow-colored: 0 28px 64px -18px var(--tw-shadow-color);
   }
 }
 

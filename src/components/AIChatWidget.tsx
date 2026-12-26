@@ -291,7 +291,7 @@ export function AIChatWidget() {
     : { type: "spring" as const, stiffness: 400, damping: 30 };
 
   return (
-    <>
+    <div className="customer-site contents">
       {/* Floating bubble */}
       <AnimatePresence>
         {!isOpen && (
@@ -339,8 +339,8 @@ export function AIChatWidget() {
               whileTap={{ scale: 0.95 }}
               animate={{
                 boxShadow: [
-                  "0 0 0 0 rgba(255,107,53,0.4)",
-                  "0 0 0 12px rgba(255,107,53,0)",
+                  "0 0 0 0 rgba(206,73,28,0.4)",
+                  "0 0 0 12px rgba(206,73,28,0)",
                 ],
               }}
               transition={{
@@ -352,7 +352,7 @@ export function AIChatWidget() {
                 width: 56,
                 height: 56,
                 borderRadius: "50%",
-                background: "#FF6B35",
+                background: "hsl(var(--primary))",
               }}
               title="Chat with Scruff"
             >
@@ -390,19 +390,19 @@ export function AIChatWidget() {
             {/* Header */}
             <div
               className="flex items-center gap-3 px-4 py-3 shrink-0"
-              style={{ background: "#FF6B35" }}
+              style={{ background: "hsl(var(--primary))" }}
             >
               <div className="relative w-9 h-9 rounded-full bg-white flex items-center justify-center text-lg shrink-0">
-                <Dog aria-hidden className="h-[1em] w-[1em]" color="#FF6B35" />
+                <Dog aria-hidden className="h-[1em] w-[1em]" style={{ color: "hsl(var(--primary))" }} />
                 <span
                   className="absolute -bottom-0.5 -right-0.5 w-3 h-3 rounded-full border-2"
-                  style={{ background: "#4ADE80", borderColor: "#FF6B35" }}
+                  style={{ background: "#4ADE80", borderColor: "hsl(var(--primary))" }}
                 />
               </div>
               <div className="flex-1 min-w-0">
                 <div
                   className="text-white font-bold text-lg leading-tight"
-                  style={{ fontFamily: "'Fredoka One', cursive" }}
+                  style={{ fontFamily: "var(--font-heading)", fontWeight: "var(--font-heading-weight)" as never }}
                 >
                   Scruff
                 </div>
@@ -458,7 +458,7 @@ export function AIChatWidget() {
                       <button
                         onClick={() => setShowCloseConfirm(false)}
                         className="text-xs font-bold px-4 py-2 rounded-full text-white"
-                        style={{ background: "#FF6B35" }}
+                        style={{ background: "hsl(var(--primary))" }}
                       >
                         Keep chatting
                       </button>
@@ -491,7 +491,7 @@ export function AIChatWidget() {
                   >
                     {msg.role === "assistant" && (
                       <div className="w-7 h-7 rounded-full bg-white flex items-center justify-center text-sm shrink-0 shadow-sm">
-                        <Dog aria-hidden className="h-[1em] w-[1em]" color="#FF6B35" />
+                        <Dog aria-hidden className="h-[1em] w-[1em]" style={{ color: "hsl(var(--primary))" }} />
                       </div>
                     )}
                     <div
@@ -499,7 +499,7 @@ export function AIChatWidget() {
                       style={
                         msg.role === "user"
                           ? {
-                              background: "#FF6B35",
+                              background: "hsl(var(--primary))",
                               color: "#fff",
                               borderRadius: "18px 18px 4px 18px",
                               fontFamily: "Nunito, sans-serif",
@@ -537,7 +537,7 @@ export function AIChatWidget() {
                               navigate("/book");
                             }}
                             className="text-xs font-bold px-3 py-1.5 rounded-full text-white"
-                            style={{ background: "#FF6B35", fontFamily: "Nunito, sans-serif" }}
+                            style={{ background: "hsl(var(--primary))", fontFamily: "Nunito, sans-serif" }}
                           >
                             Book Now
                           </button>
@@ -581,7 +581,7 @@ export function AIChatWidget() {
                             navigate("/book");
                           }}
                           className="font-bold not-italic underline"
-                          style={{ color: "#FF6B35" }}
+                          style={{ color: "hsl(var(--primary))" }}
                         >
                           Book now →
                         </button>
@@ -606,8 +606,8 @@ export function AIChatWidget() {
                       onClick={() => sendMessage(qr)}
                       className="text-xs font-semibold px-3 py-1.5 rounded-full border transition-colors hover:bg-orange-50"
                       style={{
-                        borderColor: "#FF6B35",
-                        color: "#FF6B35",
+                        borderColor: "hsl(var(--primary))",
+                        color: "hsl(var(--primary))",
                         fontFamily: "Nunito, sans-serif",
                       }}
                     >
@@ -621,7 +621,7 @@ export function AIChatWidget() {
               {isTyping && (
                 <div className="flex items-end gap-2">
                   <div className="w-7 h-7 rounded-full bg-white flex items-center justify-center text-sm shrink-0 shadow-sm">
-                    <Dog aria-hidden className="h-[1em] w-[1em]" color="#FF6B35" />
+                    <Dog aria-hidden className="h-[1em] w-[1em]" style={{ color: "hsl(var(--primary))" }} />
                   </div>
                   <div className="px-4 py-3 rounded-2xl bg-white shadow-sm flex gap-1">
                     {[0, 1, 2].map((i) => (
@@ -653,8 +653,8 @@ export function AIChatWidget() {
                       onClick={() => sendMessage(qr)}
                       className="text-xs font-semibold px-3 py-1.5 rounded-full border transition-colors hover:bg-orange-50"
                       style={{
-                        borderColor: "#FF6B35",
-                        color: "#FF6B35",
+                        borderColor: "hsl(var(--primary))",
+                        color: "hsl(var(--primary))",
                         fontFamily: "Nunito, sans-serif",
                       }}
                     >
@@ -683,7 +683,7 @@ export function AIChatWidget() {
                   onClick={() => sendMessage(input)}
                   disabled={!input.trim() || isTyping}
                   className="w-9 h-9 rounded-full flex items-center justify-center text-white shrink-0 disabled:opacity-40 transition-opacity"
-                  style={{ background: "#FF6B35" }}
+                  style={{ background: "hsl(var(--primary))" }}
                 >
                   <Send className="w-4 h-4" />
                 </button>
@@ -692,6 +692,6 @@ export function AIChatWidget() {
           </motion.div>
         )}
       </AnimatePresence>
-    </>
+    </div>
   );
 }

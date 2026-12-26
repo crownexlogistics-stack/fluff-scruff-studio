@@ -82,10 +82,10 @@ export function HeroSection({ onBook }: HeroSectionProps) {
             onClick={onBook}
             className="w-full font-heading text-lg text-white py-3.5 transition-all active:scale-[0.97]"
             style={{
-              background: "#FF6B35",
+              background: "hsl(var(--primary))",
               borderRadius: "30px",
               height: "56px",
-              boxShadow: "0 4px 20px rgba(255,107,53,0.35)",
+              boxShadow: "0 4px 20px hsl(var(--primary) / 0.3)",
             }}
           >
             Book My Pup In
@@ -120,7 +120,7 @@ export function HeroSection({ onBook }: HeroSectionProps) {
           ].map((item) => (
             <div key={item.label} className="flex items-center gap-1.5">
               <span aria-hidden className="text-sm inline-flex h-5 w-[1.15em] items-center justify-center">
-                <item.Icon className="h-[1em] w-[1em]" color="#FF6B35" />
+                <item.Icon className="h-[1em] w-[1em]" style={{ color: "hsl(var(--primary))" }} />
               </span>
               <span className="font-body text-xs" style={{ color: "#8B6F5C" }}>
                 {item.label}

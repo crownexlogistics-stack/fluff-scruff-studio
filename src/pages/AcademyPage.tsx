@@ -153,7 +153,7 @@ function RegistrationForm({ programme, onSuccess }: { programme: string; onSucce
           </SelectContent>
         </Select>
       </div>
-      <Button type="submit" disabled={submitting} className="w-full py-6 text-base rounded-xl font-bold" style={{ background: "hsl(18, 100%, 60%)" }}>
+      <Button type="submit" disabled={submitting} className="w-full py-6 text-base rounded-xl font-bold" style={{ background: "hsl(var(--primary))" }}>
         {submitting ? "Sending..." : "Send My Registration"}
       </Button>
     </motion.form>
@@ -271,21 +271,21 @@ export default function AcademyPage() {
         <div className="absolute inset-0" style={{ background: "linear-gradient(180deg, hsl(30, 100%, 98%) 0%, hsl(30, 80%, 92%) 100%)" }} />
         <motion.div className="relative max-w-3xl mx-auto px-4 text-center" initial="hidden" animate="visible" variants={staggerContainer}>
           <motion.div variants={fadeUp}>
-            <span className="inline-block px-4 py-1.5 rounded-full text-sm font-bold text-primary-foreground mb-6" style={{ background: "hsl(18, 100%, 60%)" }}>
+            <span className="inline-block px-4 py-1.5 rounded-full text-sm font-bold text-primary-foreground mb-6" style={{ background: "hsl(var(--primary))" }}>
               <PawPrint aria-hidden className="inline-block h-[1em] w-[1em] align-[-0.125em] mr-[0.3em]" />Now Accepting Applications
             </span>
           </motion.div>
           <motion.h1 variants={fadeUp} className="font-heading text-4xl md:text-6xl leading-tight mb-4" style={{ color: "hsl(20, 60%, 12%)" }}>
             Welcome to Fluff &amp; Scruff Academy
           </motion.h1>
-          <motion.p variants={fadeUp} className="font-heading text-xl md:text-2xl mb-6" style={{ color: "hsl(18, 100%, 60%)" }}>
+          <motion.p variants={fadeUp} className="font-heading text-xl md:text-2xl mb-6" style={{ color: "hsl(var(--primary))" }}>
             Learn to Groom. Love What You Do.
           </motion.p>
           <motion.p variants={fadeUp} className="text-lg md:text-xl mb-8 max-w-2xl mx-auto" style={{ color: "hsla(20, 60%, 12%, 0.7)" }}>
             Hands-on grooming masterclasses at Fluff &amp; Scruff Studio — real dogs, real skills, real results. No exams. No theory. Just grooming.
           </motion.p>
           <motion.div variants={fadeUp} className="flex flex-col sm:flex-row gap-3 justify-center mb-6">
-            <Button size="lg" className="text-base px-8 py-6 rounded-2xl font-bold" style={{ background: "hsl(18, 100%, 60%)" }} onClick={() => scrollTo(coursesRef)}>
+            <Button size="lg" className="text-base px-8 py-6 rounded-2xl font-bold" style={{ background: "hsl(var(--primary))" }} onClick={() => scrollTo(coursesRef)}>
               See Programmes ↓
             </Button>
           </motion.div>
@@ -309,7 +309,7 @@ export default function AcademyPage() {
               { Icon: Trophy, title: "No Fluff (Just Scruff)", desc: "No exams. No certificates to chase. Just pure hands-on grooming skill taught by professionals who do this every single day." },
             ].map((card) => (
               <motion.div key={card.title} variants={fadeUp} className="bg-card rounded-2xl p-6 shadow-sm border border-border">
-                <span aria-hidden className="mb-3 flex h-9 items-center"><card.Icon className="h-[30px] w-[30px]" color="hsl(18, 100%, 60%)" /></span>
+                <span aria-hidden className="mb-3 flex h-9 items-center"><card.Icon className="h-[30px] w-[30px]" style={{ color: "hsl(var(--primary))" }} /></span>
                 <h3 className="font-heading text-xl mb-2" style={{ color: "hsl(20, 60%, 12%)" }}>{card.title}</h3>
                 <p className="text-muted-foreground text-sm leading-relaxed">{card.desc}</p>
               </motion.div>
@@ -330,13 +330,13 @@ export default function AcademyPage() {
 
           {/* ── MONTH-LONG PROGRAMME (FIRST — FLAGSHIP) ── */}
           <motion.div initial="hidden" whileInView="visible" viewport={{ once: true, amount: 0.1 }} variants={fadeUp} className="relative rounded-2xl p-8 md:p-10 mb-8 flex flex-col" style={{ background: "#2D1B0E" }}>
-            <span className="absolute -top-3 left-4 px-3 py-1 rounded-full text-xs font-bold" style={{ background: "#FFB800", color: "#2D1B0E" }}>
+            <span className="absolute -top-3 left-4 px-3 py-1 rounded-full text-xs font-bold" style={{ background: "hsl(var(--gold))", color: "#2D1B0E" }}>
               <Star aria-hidden className="inline-block h-[1em] w-[1em] align-[-0.125em] mr-[0.3em]" fill="currentColor" />Most Comprehensive
             </span>
-            <span aria-hidden className="mb-3 flex h-10 items-center"><GraduationCap className="h-9 w-9" color="#FFB800" /></span>
+            <span aria-hidden className="mb-3 flex h-10 items-center"><GraduationCap className="h-9 w-9" style={{ color: "hsl(var(--gold))" }} /></span>
             <h3 className="font-heading text-2xl md:text-3xl mb-1" style={{ color: "white" }}>Month-Long Grooming Programme</h3>
             <p className="text-sm mb-4" style={{ color: "rgba(255,255,255,0.6)" }}>4 Weeks · 3 Days Per Week · Mostly Hands-On</p>
-            <p className="font-heading text-4xl mb-0" style={{ color: "#FFB800" }}>£2,800</p>
+            <p className="font-heading text-4xl mb-0" style={{ color: "hsl(var(--gold))" }}>£2,800</p>
             <p className="text-xs mb-5" style={{ color: "rgba(255,255,255,0.5)" }}>per student · £500 deposit secures your place. Remaining £2,300 split across the month.</p>
             <p className="text-sm leading-relaxed mb-3" style={{ color: "rgba(255,255,255,0.85)" }}>
               Our most comprehensive offering. Spend a full month working inside our professional salon, grooming real client dogs. Sessions are mostly hands-on with theory woven naturally into each day — no classrooms, no slideshows, just real grooming with real dogs.
@@ -362,14 +362,14 @@ export default function AcademyPage() {
                 "WhatsApp support for 3 months after",
               ].map((item) => (
                 <div key={item} className="flex items-start gap-2 text-sm" style={{ color: "rgba(255,255,255,0.85)" }}>
-                  <Check className="w-4 h-4 mt-0.5 shrink-0" style={{ color: "#FFB800" }} />
+                  <Check className="w-4 h-4 mt-0.5 shrink-0" style={{ color: "hsl(var(--gold))" }} />
                   <span>{item}</span>
                 </div>
               ))}
             </div>
             <div className="flex flex-wrap gap-2 mb-5">
               {["Career changers", "Pet owners wanting professional skills", "Groomers wanting a full reset", "Anyone serious about grooming"].map((tag) => (
-                <span key={tag} className="px-3 py-1 rounded-full text-xs font-medium text-white" style={{ background: "hsl(18, 100%, 60%)" }}>{tag}</span>
+                <span key={tag} className="px-3 py-1 rounded-full text-xs font-medium text-white" style={{ background: "hsl(var(--primary))" }}>{tag}</span>
               ))}
             </div>
             <p className="text-sm mb-6" style={{ color: "rgba(255,255,255,0.45)" }}>
@@ -385,7 +385,7 @@ export default function AcademyPage() {
               <>
                 <Button
                   className="w-full py-6 text-base rounded-xl font-bold"
-                  style={{ background: "hsl(18, 100%, 60%)" }}
+                  style={{ background: "hsl(var(--primary))" }}
                   onClick={() => handleRegisterClick(monthLongProgrammeKey)}
                 >
                   {openForm === monthLongProgrammeKey ? "Hide Form" : "Register Your Interest"}
@@ -410,10 +410,10 @@ export default function AcademyPage() {
                   variants={fadeUp}
                   className="relative bg-card rounded-2xl p-6 shadow-sm border border-border flex flex-col"
                 >
-                  <span aria-hidden className="mb-2 flex h-9 items-center"><c.Icon className="h-[30px] w-[30px]" color="hsl(18, 100%, 60%)" /></span>
+                  <span aria-hidden className="mb-2 flex h-9 items-center"><c.Icon className="h-[30px] w-[30px]" style={{ color: "hsl(var(--primary))" }} /></span>
                   <h3 className="font-heading text-xl mb-1" style={{ color: "hsl(20, 60%, 12%)" }}>{c.title}</h3>
                   <p className="text-xs text-muted-foreground mb-3">{c.duration}</p>
-                  <p className="font-heading text-3xl mb-0" style={{ color: "hsl(18, 100%, 60%)" }}>{c.price}</p>
+                  <p className="font-heading text-3xl mb-0" style={{ color: "hsl(var(--primary))" }}>{c.price}</p>
                   <p className="text-xs text-muted-foreground mb-4">{c.priceSub}</p>
                   <p className="text-sm text-muted-foreground leading-relaxed mb-4">{c.description}</p>
                   {c.includes && (
@@ -443,7 +443,7 @@ export default function AcademyPage() {
                     <>
                       <Button
                         className="w-full rounded-xl font-bold"
-                        style={{ background: "hsl(18, 100%, 60%)" }}
+                        style={{ background: "hsl(var(--primary))" }}
                         onClick={() => handleRegisterClick(programmeKey)}
                       >
                         {openForm === programmeKey ? "Hide Form" : "Register Your Interest"}
@@ -472,10 +472,10 @@ export default function AcademyPage() {
           <div className="grid grid-cols-1 md:grid-cols-4 gap-8">
             {steps.map((s, i) => (
               <motion.div key={s.title} variants={fadeUp} className="text-center">
-                <div className="w-14 h-14 mx-auto rounded-full flex items-center justify-center text-2xl mb-3 text-primary-foreground font-bold" style={{ background: "hsl(18, 100%, 60%)" }}>
+                <div className="w-14 h-14 mx-auto rounded-full flex items-center justify-center text-2xl mb-3 text-primary-foreground font-bold" style={{ background: "hsl(var(--primary))" }}>
                   {i + 1}
                 </div>
-                <span aria-hidden className="mb-1 flex h-8 items-center justify-center"><s.Icon className="h-6 w-6" color="hsl(18, 100%, 60%)" /></span>
+                <span aria-hidden className="mb-1 flex h-8 items-center justify-center"><s.Icon className="h-6 w-6" style={{ color: "hsl(var(--primary))" }} /></span>
                 <h3 className="font-heading text-lg mb-2" style={{ color: "hsl(20, 60%, 12%)" }}>{s.title}</h3>
                 <p className="text-sm text-muted-foreground leading-relaxed">{s.desc}</p>
               </motion.div>
@@ -491,7 +491,7 @@ export default function AcademyPage() {
             A Real Working Salon
           </motion.h2>
           <div className="grid grid-cols-1 md:grid-cols-2 gap-8 items-center">
-            <motion.div variants={fadeUp} className="rounded-2xl p-8 md:p-10 relative overflow-hidden min-h-[280px] flex items-center justify-center" style={{ background: "hsl(18, 100%, 60%)" }}>
+            <motion.div variants={fadeUp} className="rounded-2xl p-8 md:p-10 relative overflow-hidden min-h-[280px] flex items-center justify-center" style={{ background: "hsl(var(--primary))" }}>
               <div className="absolute inset-0 opacity-10" style={{ backgroundImage: `url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='100' height='100' viewBox='0 0 100 100'%3E%3Cg transform='translate(25 18) scale(2.3)' fill='none' stroke='%232D1B0E' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Ccircle cx='11' cy='4' r='2'/%3E%3Ccircle cx='18' cy='8' r='2'/%3E%3Ccircle cx='20' cy='16' r='2'/%3E%3Cpath d='M9 10a5 5 0 0 1 5 5v3.5a3.5 3.5 0 0 1-6.84 1.045Q6.52 17.48 4.46 16.84A3.5 3.5 0 0 1 5.5 10Z'/%3E%3C/g%3E%3C/svg%3E")`, backgroundSize: "100px 100px" }} />
               <p className="relative font-heading text-2xl md:text-3xl text-center leading-snug" style={{ color: "white" }}>
                 Est. 2024<br />Hornchurch<br />Professional Studio
@@ -533,7 +533,7 @@ export default function AcademyPage() {
       </section>
 
       {/* ── FOOTER CTA ── */}
-      <section className="py-16 md:py-20 px-4" style={{ background: "hsl(18, 100%, 60%)" }}>
+      <section className="py-16 md:py-20 px-4" style={{ background: "hsl(var(--primary))" }}>
         <div className="max-w-3xl mx-auto text-center">
           <h2 className="font-heading text-3xl md:text-4xl mb-4" style={{ color: "white" }}>
             Your grooming journey starts here.
@@ -541,7 +541,7 @@ export default function AcademyPage() {
           <p className="text-lg mb-8" style={{ color: "rgba(255,255,255,0.85)" }}>
             Small groups. Real dogs. Real skills. Hornchurch.
           </p>
-          <Button size="lg" className="text-base px-10 py-6 rounded-2xl font-bold" style={{ background: "white", color: "hsl(18, 100%, 60%)" }} onClick={() => scrollTo(coursesRef)}>
+          <Button size="lg" className="text-base px-10 py-6 rounded-2xl font-bold" style={{ background: "white", color: "hsl(var(--primary))" }} onClick={() => scrollTo(coursesRef)}>
             View Programmes
           </Button>
         </div>
