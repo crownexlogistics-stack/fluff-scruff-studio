@@ -34,6 +34,6 @@
 - [x] Shop phase 2: groomer storefront and tap-to-sell (built and browser-tested; not published).
 - [x] Shop phase 3 part A: public page /salon-shop and "Show on website" switch (built and tested; not published).
 - [x] Shop phase 3 part A2: premium storefront (departments, product detail, search) built and tested; not published.
-- [ ] Shop phase 3 part A3: customer search log and admin "Customer searches" tab (approved plan; waits for the owner's go-ahead after A2 is published).
+- [x] Shop phase 3 part A3: anonymous customer search notes and admin "Customer searches" tab (built and tested; not published).
 - [ ] Shop phase 3 part B: homepage teaser (waits for the owner's go-ahead after part A is published).
 - [ ] Shop phase 3 part C: Shop link in the homepage menu (waits for the owner's go-ahead after part B).

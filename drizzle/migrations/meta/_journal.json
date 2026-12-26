@@ -85,6 +85,20 @@
       "when": 1798293762426,
       "tag": "0011_shop_phase3_a2_departments",
       "breakpoints": true
+    },
+    {
+      "idx": 12,
+      "version": "7",
+      "when": 1798294625402,
+      "tag": "0012_shop_phase3_a3_search_log",
+      "breakpoints": true
+    },
+    {
+      "idx": 13,
+      "version": "7",
+      "when": 1798294744474,
+      "tag": "0013_shop_search_log_no_direct_access",
+      "breakpoints": true
     }
   ]
 }

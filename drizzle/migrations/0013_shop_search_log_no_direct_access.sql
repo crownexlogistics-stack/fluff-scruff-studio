@@ -1,0 +1,1 @@
+REVOKE ALL ON public.shop_search_log FROM PUBLIC, anon, authenticated;

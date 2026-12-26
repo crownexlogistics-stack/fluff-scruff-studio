@@ -1,3 +1,4 @@
+import { Link } from "react-router-dom";
 import { ShoppingBag } from "lucide-react";
 import { useIsMobile } from "@/hooks/use-mobile";
 import { gbp } from "@/lib/shop";
@@ -6,10 +7,10 @@ import { Drawer, DrawerContent, DrawerDescription, DrawerTitle } from "@/compone
 import { PublicProductPhoto } from "./PublicProductCard";
 import type { PublicShopProduct } from "./publicShopData";
 
-type Props = { product: PublicShopProduct; onClose: () => void; onBook: () => void };
+type Props = { product: PublicShopProduct; onClose: () => void };
 
 /** Read-only product view: a bottom panel on a phone, a centred window on larger screens. */
-export function PublicProductDetail({ product, onClose, onBook }: Props) {
+export function PublicProductDetail({ product, onClose }: Props) {
   const mobile = useIsMobile();
   const out = !product.in_stock;
   const Title = mobile ? DrawerTitle : DialogTitle;
@@ -38,14 +39,15 @@ export function PublicProductDetail({ product, onClose, onBook }: Props) {
         <div className="mt-auto flex flex-col gap-2 pt-2">
           <button
             type="button"
-            onClick={onBook}
-            className="h-12 rounded-full bg-accent px-8 font-body text-base font-bold text-primary-foreground transition-all hover:bg-accent/90 active:scale-[0.98]"
+            onClick={onClose}
+            className="h-12 rounded-full bg-foreground px-8 font-body text-base font-bold text-background transition-all hover:bg-foreground/90 active:scale-[0.98]"
           >
-            Book Now
-          </button>
-          <button type="button" onClick={onClose} className="h-11 rounded-full font-body text-sm font-bold text-muted-foreground hover:bg-muted">
             Back to the shop
           </button>
+          <p className="pt-1 text-center text-sm text-muted-foreground">
+            Looking for a groom?{" "}
+            <Link to="/book" className="font-semibold underline underline-offset-4 hover:text-foreground">Book an appointment</Link>
+          </p>
         </div>
       </div>
     </div>

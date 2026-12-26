@@ -8,6 +8,7 @@ import { PublicProductCard } from "@/components/shop/PublicProductCard";
 import { PublicProductDetail } from "@/components/shop/PublicProductDetail";
 import { PublicSearchBox } from "@/components/shop/PublicSearchBox";
 import { usePublicShop, type PublicShopProduct } from "@/components/shop/publicShopData";
+import { useShopSearchLogger } from "@/components/shop/searchLogData";
 import { closestProducts, productSlug, searchProducts } from "@/lib/shopSearch";
 
 const DESCRIPTION = "Grooming products available at Fluff & Scruff Grooming Studio. Available in the salon only, no delivery.";
@@ -52,6 +53,11 @@ export default function SalonShopPage() {
     () => (searching && results.length === 0 ? closestProducts(products, query) : []),
     [searching, results, products, query],
   );
+  // Anonymous note of the search, sent in the background after a typing pause or a search press.
+  const searchLog = useShopSearchLogger({
+    query, department, matches: results.length, inStock: results.filter((p) => p.in_stock).length, ready: !isLoading && products.length > 0,
+  });
+
   const openProduct = itemSlug ? products.find((p) => productSlug(p.short_name) === itemSlug) ?? null : null;
 
   const setParam = (key: string, value: string | null) =>
@@ -61,12 +67,14 @@ export default function SalonShopPage() {
       return next;
     }, { replace: true });
 
-  const open = (product: PublicShopProduct) =>
+  const open = (product: PublicShopProduct) => {
+    if (searching) searchLog.markOpened();
     setParams((prev) => {
       const next = new URLSearchParams(prev);
       next.set("item", productSlug(product.short_name));
       return next;
     }, { state: { shopItem: true } });
+  };
 
   // The phone's back button closes the detail view and stays on the shop.
   const close = () => {
@@ -108,14 +116,14 @@ export default function SalonShopPage() {
             </div>
             <h2 className="mt-4 font-heading text-2xl">Our shop shelf is being stocked</h2>
             <p className="mx-auto mt-2 max-w-sm text-sm text-muted-foreground">Please ask in the salon to see what we have for your dog.</p>
-            <button type="button" onClick={() => navigate("/book")} className={`${BOOK} mt-6 px-8 py-3 text-sm`}>Book Now</button>
+            <Link to="/book" className="mt-6 inline-block text-sm font-semibold text-muted-foreground underline underline-offset-4 hover:text-foreground">Book a grooming appointment</Link>
           </div>
         </main>
       ) : (
         <>
           <div className="sticky top-16 z-30 bg-background/95 backdrop-blur supports-[backdrop-filter]:bg-background/85">
             <div className="mx-auto max-w-6xl px-4 py-3 sm:px-6">
-              <PublicSearchBox value={query} onChange={(value) => setParam("q", value || null)} />
+              <PublicSearchBox value={query} onChange={(value) => setParam("q", value || null)} onSubmit={searchLog.logNow} />
             </div>
           </div>
 
@@ -164,10 +172,16 @@ export default function SalonShopPage() {
               )}
             </section>
           </main>
+
+          <footer className="mx-auto max-w-6xl px-4 pb-10 sm:px-6">
+            <p className="text-center text-xs text-muted-foreground" data-testid="public-shop-privacy">
+              We keep an anonymous note of what people search for, to help us choose what to stock. No personal details are saved.
+            </p>
+          </footer>
         </>
       )}
 
-      {openProduct && <PublicProductDetail product={openProduct} onClose={close} onBook={() => navigate("/book")} />}
+      {openProduct && <PublicProductDetail product={openProduct} onClose={close} />}
     </div>
   );
 }

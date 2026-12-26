@@ -4427,6 +4427,40 @@ export type Database = {
           },
         ]
       }
+      shop_search_log: {
+        Row: {
+          department: string | null
+          id: string
+          in_stock_match_count: number
+          match_count: number
+          opened_product: boolean
+          query: string
+          query_clean: string
+          searched_at: string
+        }
+        ComputedFields: never
+        Insert: {
+          department?: string | null
+          id?: string
+          in_stock_match_count?: number
+          match_count?: number
+          opened_product?: boolean
+          query: string
+          query_clean: string
+          searched_at?: string
+        }
+        Update: {
+          department?: string | null
+          id?: string
+          in_stock_match_count?: number
+          match_count?: number
+          opened_product?: boolean
+          query?: string
+          query_clean?: string
+          searched_at?: string
+        }
+        Relationships: []
+      }
       shop_stock_adjustments: {
         Row: {
           created_at: string
@@ -5445,6 +5479,15 @@ export type Database = {
           _short_name: string
         }
         Returns: string
+      }
+      shop_search_report: {
+        Args: { _from: string; _to: string }
+        Returns: {
+          kind: string
+          label: string
+          opened: number
+          searches: number
+        }[]
       }
       shop_stock_levels: {
         Args: Record<PropertyKey, never>

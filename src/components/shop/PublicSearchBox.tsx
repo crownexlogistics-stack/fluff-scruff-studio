@@ -1,9 +1,9 @@
 import { Search, X } from "lucide-react";
 
 /** Large search box for the public shop. Results update as the visitor types. */
-export function PublicSearchBox({ value, onChange }: { value: string; onChange: (value: string) => void }) {
+export function PublicSearchBox({ value, onChange, onSubmit }: { value: string; onChange: (value: string) => void; onSubmit?: () => void }) {
   return (
-    <form role="search" onSubmit={(e) => { e.preventDefault(); (document.activeElement as HTMLElement | null)?.blur(); }} className="relative">
+    <form role="search" onSubmit={(e) => { e.preventDefault(); onSubmit?.(); (document.activeElement as HTMLElement | null)?.blur(); }} className="relative">
       <Search className="pointer-events-none absolute left-4 top-1/2 h-5 w-5 -translate-y-1/2 text-muted-foreground" aria-hidden="true" />
       <input
         type="search"

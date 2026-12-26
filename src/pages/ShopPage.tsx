@@ -6,8 +6,9 @@ import { ProductsTab } from "@/components/shop/ProductsTab";
 import { StockHistoryTab } from "@/components/shop/StockHistoryTab";
 import { SalesTab } from "@/components/shop/SalesTab";
 import { ReportsTab } from "@/components/shop/ReportsTab";
+import { CustomerSearchesTab } from "@/components/shop/CustomerSearchesTab";
 
-const TABS = ["products", "history", "sales", "reports"];
+const TABS = ["products", "history", "sales", "reports", "searches"];
 
 export default function ShopPage() {
   const [params, setParams] = useSearchParams();
@@ -26,11 +27,13 @@ export default function ShopPage() {
             <TabsTrigger value="history">Stock history</TabsTrigger>
             <TabsTrigger value="sales">Sales</TabsTrigger>
             <TabsTrigger value="reports">Reports</TabsTrigger>
+            <TabsTrigger value="searches">Customer searches</TabsTrigger>
           </TabsList>
           <TabsContent value="products"><ProductsTab /></TabsContent>
           <TabsContent value="history"><StockHistoryTab /></TabsContent>
           <TabsContent value="sales"><SalesTab /></TabsContent>
           <TabsContent value="reports"><ReportsTab /></TabsContent>
+          <TabsContent value="searches"><CustomerSearchesTab /></TabsContent>
         </Tabs>
       </div>
     </AppLayout>
