@@ -21,7 +21,7 @@ export function useShopSearchLogger(snapshot: Snapshot) {
   const logNow = useCallback((): Promise<string | null> => {
     const { query, department, matches, inStock, ready } = latest.current;
     const key = normaliseText(query);
-    if (!ready || key.length < 2) return Promise.resolve(null);
+    if (!ready || key.length < 3) return Promise.resolve(null);
     const already = sent.current.get(key);
     if (already) return already;
     if (sent.current.size >= MAX_PER_VISIT) return Promise.resolve(null);
@@ -34,7 +34,7 @@ export function useShopSearchLogger(snapshot: Snapshot) {
   }, []);
 
   useEffect(() => {
-    if (!snapshot.ready || snapshot.query.trim().length < 2) return;
+    if (!snapshot.ready || snapshot.query.trim().length < 3) return;
     const timer = window.setTimeout(() => void logNow(), PAUSE_MS);
     return () => window.clearTimeout(timer);
   }, [snapshot.query, snapshot.ready, logNow]);

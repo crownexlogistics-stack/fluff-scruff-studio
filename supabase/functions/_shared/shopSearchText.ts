@@ -10,7 +10,7 @@ export function cleanSearchText(raw: unknown): CleanSearch | null {
   if (typeof raw !== "string") return null;
   // deno-lint-ignore no-control-regex
   const query = raw.replace(/[\u0000-\u001f\u007f]/g, " ").replace(/\s+/g, " ").trim().slice(0, SEARCH_MAX_LENGTH).trim();
-  if (query.length < 2) return null;
+  if (query.length < 3) return null;
 
   // Looks like an email address, a web link or a phone number: never stored.
   if (/@|:\/\/|www\./i.test(query)) return null;
@@ -22,7 +22,7 @@ export function cleanSearchText(raw: unknown): CleanSearch | null {
     .replace(/[\u0300-\u036f]/g, "")
     .replace(/[^a-z0-9]+/g, " ")
     .trim();
-  if (query_clean.length < 2) return null;
+  if (query_clean.length < 3) return null;
   if (!/[a-z]/.test(query_clean)) return null;
 
   const letters = query_clean.replace(/ /g, "");

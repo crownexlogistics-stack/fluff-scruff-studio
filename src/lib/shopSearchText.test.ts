@@ -11,10 +11,15 @@ describe("customer shop search notes", () => {
     expect(cleanSearchText(long)!.query.length).toBeLessThanOrEqual(60);
   });
 
-  it("ignores empty, one-letter, symbol-only and number-only text", () => {
-    for (const junk of ["", "   ", "a", "!!!", "??", "12", "----", 42, null, undefined]) {
+  it("ignores empty, short, symbol-only and number-only text", () => {
+    for (const junk of ["", "   ", "a", "br", "do", "!!!", "??", "12", "----", 42, null, undefined]) {
       expect(cleanSearchText(junk)).toBeNull();
     }
+  });
+
+  it("saves a search from three letters, but not from two", () => {
+    expect(cleanSearchText("br")).toBeNull();
+    expect(cleanSearchText("dog")).toEqual({ query: "dog", query_clean: "dog" });
   });
 
   it("ignores repeated characters and keyboard mashing", () => {
