@@ -139,14 +139,14 @@ const CustomerHome = () => {
       {/* ══════ PACKAGE DEALS ══════ */}
       <PackageDealsSection />
 
+      {/* ══════ RECEPTION SHOP ══════ */}
+      <HomepageShopTeaser products={websiteShopProducts} />
+
       {/* ══════ REVIEWS ══════ */}
       <GoogleReviews />
 
       {/* ══════ INSTAGRAM ══════ */}
       <InstagramFeed />
-
-      {/* ══════ RECEPTION SHOP ══════ */}
-      <HomepageShopTeaser products={websiteShopProducts} />
 
       {/* ══════ ABOUT ══════ */}
       <section id="about" className="py-12 sm:py-20 bg-background">
