@@ -17,13 +17,13 @@ export function ServiceJourney({ services, onSelectService }: ServiceJourneyProp
         {/* Section Header */}
         <div className="text-center mb-8 sm:mb-12">
           <p className="text-accent font-body text-xs uppercase tracking-[0.25em] mb-2 flex items-center justify-center gap-2">
-            🐾 Our Services 🐾
+            Our Services
           </p>
           <h2 className="text-xl sm:text-3xl lg:text-4xl font-heading text-foreground leading-tight">
             What does your pup need today?
           </h2>
           <p className="text-muted-foreground font-body mt-1 text-sm max-w-md mx-auto">
-            From a full glam makeover to a quick tidy-up ✂️
+            From a full glam makeover to a quick tidy-up
           </p>
         </div>
 

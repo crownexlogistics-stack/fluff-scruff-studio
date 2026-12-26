@@ -17,10 +17,10 @@ const InstagramFeed = () => {
       <div className="max-w-6xl mx-auto px-4 sm:px-6">
         <div className="text-center mb-8">
           <p className="text-accent font-body text-xs uppercase tracking-[0.25em] mb-2 flex items-center justify-center gap-2">
-            📸 Instagram 📸
+            Instagram
           </p>
           <h2 className="text-2xl sm:text-3xl lg:text-4xl font-heading text-foreground">
-            Follow Us on Instagram 📸
+            Follow Us on Instagram
           </h2>
           <a
             href="https://www.instagram.com/fluffandscruff.studio"
@@ -36,7 +36,7 @@ const InstagramFeed = () => {
         <behold-widget feed-id="wyuur74qPGOxnTc480xe"></behold-widget>
 
         <p className="text-center text-muted-foreground font-body text-sm mt-6">
-          Follow us for daily pup content 🐾
+          Follow us for daily pup content
         </p>
       </div>
     </section>

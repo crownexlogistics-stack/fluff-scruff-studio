@@ -337,7 +337,7 @@ export default function BookingSuccessPage() {
               animate={{ opacity: 1, scale: 1 }}
               transition={{ delay: 0.4, type: "spring", stiffness: 300, damping: 20 }}
             >
-              Pawsome! Your Booking is Confirmed! 🎉
+              Pawsome! Your Booking is Confirmed!
             </motion.h1>
             <motion.p
               className="text-muted-foreground text-sm max-w-sm mx-auto"
@@ -369,7 +369,7 @@ export default function BookingSuccessPage() {
             className="rounded-2xl p-4 border"
             style={{ backgroundColor: "#FFF3E0", borderColor: "#FF6B35" }}
           >
-            <p className="text-sm font-semibold text-foreground mb-1">👋 Welcome back to Fluff & Scruff!</p>
+            <p className="text-sm font-semibold text-foreground mb-1">Welcome back to Fluff & Scruff!</p>
             <p className="text-xs text-muted-foreground leading-relaxed">
               Your previous appointment history has been restored to your account. You can see all your past visits in My Bookings.
             </p>
@@ -379,7 +379,7 @@ export default function BookingSuccessPage() {
               className="mt-3 text-xs"
               onClick={() => navigate("/my-pets")}
             >
-              View My History 🐾
+              View My History
             </Button>
           </motion.div>
         )}
@@ -431,7 +431,7 @@ export default function BookingSuccessPage() {
                 </div>
                 {Number((booking as any).voucher_amount || 0) > 0 && (
                   <div className="flex justify-between text-sm font-semibold text-primary">
-                    <span>🎁 Gift voucher {(booking as any).voucher_code}</span>
+                    <span>Gift voucher {(booking as any).voucher_code}</span>
                     <span>−£{Number((booking as any).voucher_amount).toFixed(2)}</span>
                   </div>
                 )}
@@ -487,7 +487,7 @@ export default function BookingSuccessPage() {
                 Share the Joy!
               </p>
               <p className="text-xs text-muted-foreground">
-                Tag us <a href="https://www.instagram.com/fluffandscruff.studio" target="_blank" rel="noopener noreferrer" className="text-accent font-semibold hover:underline">@fluffandscruff.studio</a> on Instagram when you arrive! 📸
+                Tag us <a href="https://www.instagram.com/fluffandscruff.studio" target="_blank" rel="noopener noreferrer" className="text-accent font-semibold hover:underline">@fluffandscruff.studio</a> on Instagram when you arrive!
               </p>
             </div>
           </motion.div>

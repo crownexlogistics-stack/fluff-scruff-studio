@@ -223,7 +223,7 @@ const AuthPage = () => {
         {migratedPrompt.show && !migratedPrompt.emailSent && (
           <div className="rounded-xl p-4 space-y-3" style={{ backgroundColor: "#FFF3E0" }}>
             <p className="text-sm font-medium text-foreground">
-              👋 Welcome back{migratedPrompt.name ? `, ${migratedPrompt.name.split(" ")[0]}` : ""}!
+              Welcome back{migratedPrompt.name ? `, ${migratedPrompt.name.split(" ")[0]}` : ""}!
             </p>
             <p className="text-sm text-muted-foreground">
               We have your details from your previous visits. Please set up your password to access your account.
@@ -241,7 +241,7 @@ const AuthPage = () => {
         {/* Confirmation after setup email sent */}
         {migratedPrompt.show && migratedPrompt.emailSent && (
           <div className="rounded-xl p-4 space-y-2" style={{ backgroundColor: "#E8F5E9" }}>
-            <p className="text-sm font-medium text-foreground">📧 Email sent!</p>
+            <p className="text-sm font-medium text-foreground">Email sent!</p>
             <p className="text-sm text-muted-foreground">
               We've sent a link to <strong>{email.trim().toLowerCase()}</strong> — click it to set your password and you're in!
             </p>

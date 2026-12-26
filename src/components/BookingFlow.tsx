@@ -2,7 +2,7 @@ import { SpecialtyEnquiryForm } from "@/components/booking/SpecialtyEnquiryForm"
 import { SEASONAL_KEYS, seasonalSpecialForAddon } from "@/lib/seasonalSpecials";
 import React, { useState, useMemo, useCallback, useRef, useEffect } from "react";
 import { useSearchParams } from "react-router-dom";
-import { ArrowLeft, Search, Dog, ChevronRight, PawPrint, Save, Move, Sparkles, Check, ChevronLeft, Calendar, Info, X, Lock, Ticket } from "lucide-react";
+import { ArrowLeft, Search, Dog, ChevronRight, PawPrint, Save, Move, Sparkles, Check, ChevronLeft, Calendar, Info, X, Lock, Ticket, Gift } from "lucide-react";
 import { parseTimeToMinutes, filterGroomersByService } from "@/lib/availability";
 import type { StaffAvailability, ScheduleOverride, ExistingBooking, Groomer } from "@/lib/availability";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
@@ -1602,7 +1602,7 @@ export function BookingFlow({ service, onClose, preselectedBreedId, preselectedP
               <div className="px-4 sm:px-6 py-6 sm:py-10 max-w-lg mx-auto">
                 <button onClick={() => setGroomChoice(null)} className="text-sm text-muted-foreground mb-4">← Back</button>
                 <div className="text-center mb-6">
-                  <p className="text-accent font-body text-xs uppercase tracking-[0.25em] mb-2">🐾 Full Groom 🐾</p>
+                  <p className="text-accent font-body text-xs uppercase tracking-[0.25em] mb-2">Full Groom</p>
                   <h2 className="text-xl sm:text-3xl font-heading text-foreground leading-tight">Which kind of full groom?</h2>
                 </div>
                 <div className="space-y-4">
@@ -1627,7 +1627,7 @@ export function BookingFlow({ service, onClose, preselectedBreedId, preselectedP
                 )}
                 <div className="text-center mb-6 sm:mb-10">
                   <p className="text-accent font-body text-xs uppercase tracking-[0.25em] mb-2 flex items-center justify-center gap-2">
-                    🐾 Grooming 🐾
+                    Grooming
                   </p>
                   <h2 className="text-xl sm:text-3xl font-heading text-foreground leading-tight">What type of groom?</h2>
                 </div>
@@ -1798,8 +1798,8 @@ export function BookingFlow({ service, onClose, preselectedBreedId, preselectedP
                     >
                       <p className="font-body text-sm text-foreground leading-relaxed">
                         {isTeethService
-                          ? "💡 Did you know? Book 5 teeth cleaning sessions for £100 — that's £20 each instead of £25. Contact us to find out more."
-                          : "💡 Did you know? Book 4 sessions upfront and save 10% on every visit — or save 15% when you book 6. Contact us to set up a package deal."}
+                          ? "Did you know? Book 5 teeth cleaning sessions for £100 — that's £20 each instead of £25. Contact us to find out more."
+                          : "Did you know? Book 4 sessions upfront and save 10% on every visit — or save 15% when you book 6. Contact us to set up a package deal."}
                       </p>
                       <div className="flex gap-2">
                         <button
@@ -1824,7 +1824,7 @@ export function BookingFlow({ service, onClose, preselectedBreedId, preselectedP
                       <Dialog open={showPackagePopup} onOpenChange={setShowPackagePopup}>
                         <DialogContent className="max-w-md" style={{ borderRadius: '24px' }}>
                           <DialogHeader>
-                            <DialogTitle className="font-heading text-lg">📦 Package Deals</DialogTitle>
+                            <DialogTitle className="font-heading text-lg">Package Deals</DialogTitle>
                           </DialogHeader>
                           <div className="space-y-4 font-body text-sm text-muted-foreground">
                             {isTeethService ? (
@@ -1855,8 +1855,8 @@ export function BookingFlow({ service, onClose, preselectedBreedId, preselectedP
                             <div className="pt-2 border-t border-border/30 space-y-2">
                               <p className="font-semibold text-foreground text-center text-xs text-muted-foreground">Or get in touch:</p>
                               <div className="flex items-center justify-center gap-4 text-xs">
-                                <a href="tel:01708606655" className="text-accent font-bold">📞 Call</a>
-                                <a href="https://wa.me/447476452782" target="_blank" rel="noopener noreferrer" className="text-accent font-bold">💬 WhatsApp</a>
+                                <a href="tel:01708606655" className="text-accent font-bold">Call</a>
+                                <a href="https://wa.me/447476452782" target="_blank" rel="noopener noreferrer" className="text-accent font-bold">WhatsApp</a>
                               </div>
                             </div>
                           </div>
@@ -1891,7 +1891,7 @@ export function BookingFlow({ service, onClose, preselectedBreedId, preselectedP
                           animate={{ scale: [1, 1.15, 1] }}
                           transition={{ duration: 0.5, ease: "easeOut" }}
                         >
-                          ✨ {serviceType} ✨
+                          {serviceType}
                         </motion.p>
                       ) : (
                         <p className="text-sm font-semibold text-foreground font-body">{serviceType}</p>
@@ -2202,7 +2202,7 @@ export function BookingFlow({ service, onClose, preselectedBreedId, preselectedP
                   )}
                   {appliedVoucher && (
                     <div className="flex justify-between items-center text-sm font-semibold text-primary">
-                      <span>🎁 Gift voucher ({appliedVoucher.code})</span>
+                      <span>Gift voucher ({appliedVoucher.code})</span>
                       <span>-£{voucherApplied.toFixed(2)}</span>
                     </div>
                   )}
@@ -2250,7 +2250,7 @@ export function BookingFlow({ service, onClose, preselectedBreedId, preselectedP
                     {lastGroomerId && lastGroomerName && (
                       <div className="rounded-xl p-4 mb-2" style={{ backgroundColor: "#FFF3E0" }}>
                         <p className="text-sm font-medium text-foreground mb-2">
-                          🐾 Last time you were seen by <span className="font-bold">{lastGroomerName}</span>
+                          Last time you were seen by <span className="font-bold">{lastGroomerName}</span>
                         </p>
                         <p className="text-xs text-muted-foreground mb-3">Would you like to book with them again?</p>
                         <div className="flex gap-2">
@@ -2386,13 +2386,13 @@ export function BookingFlow({ service, onClose, preselectedBreedId, preselectedP
                         {migratedDetected?.found && (
                           <div className="rounded-xl p-3 mt-1" style={{ backgroundColor: "#FFF3E0" }}>
                             <p className="text-sm text-foreground">
-                              👋 We recognise you{migratedDetected.name ? `, ${migratedDetected.name.split(" ")[0]}` : ""}! You've visited us before. After booking, we'll email you a link to connect your past history.
+                              We recognise you{migratedDetected.name ? `, ${migratedDetected.name.split(" ")[0]}` : ""}! You've visited us before. After booking, we'll email you a link to connect your past history.
                             </p>
                           </div>
                         )}
                         {isNewCustomer && !migratedDetected?.found && (
                           <p className="text-xs italic" style={{ color: "#8B6F5C" }}>
-                            Been with us before? Use your same email address and we'll restore your history 🐾
+                            Been with us before? Use your same email address and we'll restore your history
                           </p>
                         )}
                       </div>
@@ -2480,7 +2480,7 @@ export function BookingFlow({ service, onClose, preselectedBreedId, preselectedP
                     <Label className="text-sm font-medium">Have a gift voucher?</Label>
                     {appliedVoucher ? (
                       <div className="flex items-center gap-2 rounded-xl border-2 border-primary/40 bg-primary/5 p-3">
-                        <span className="text-lg">🎁</span>
+                        <span aria-hidden className="text-lg inline-flex h-7 w-[1.15em] items-center justify-center"><Gift className="h-[1em] w-[1em] text-primary" /></span>
                         <div className="flex-1">
                           <p className="text-sm font-medium text-foreground"><code className="font-mono">{appliedVoucher.code}</code></p>
                           <p className="text-xs text-primary">£{voucherApplied.toFixed(2)} will be taken off{appliedVoucher.amount > totalPrice ? ` (voucher value £${appliedVoucher.amount.toFixed(2)} — single use, the rest isn't kept)` : ""}</p>
@@ -2529,7 +2529,7 @@ export function BookingFlow({ service, onClose, preselectedBreedId, preselectedP
                   {/* No Cash Notice */}
                   <div className="rounded-xl border p-4" style={{ backgroundColor: "#FFF3E0", borderColor: "#FF6B35" }}>
                     <p className="text-sm font-medium" style={{ color: "#1a1a1a" }}>
-                      💳 We no longer accept cash payments. All payments are taken securely by card online. If you have any questions please call us on{" "}
+                      We no longer accept cash payments. All payments are taken securely by card online. If you have any questions please call us on{" "}
                       <a href="tel:01708606655" className="underline font-bold">01708 606655</a>.
                     </p>
                   </div>
@@ -2621,7 +2621,7 @@ export function BookingFlow({ service, onClose, preselectedBreedId, preselectedP
             <DialogHeader>
               <DialogTitle className="font-heading flex items-center gap-2">
                 <PawPrint className="h-5 w-5 text-accent" />
-                Puppy Special! 🐾
+                Puppy Special!
               </DialogTitle>
             </DialogHeader>
             <p className="text-sm text-muted-foreground">

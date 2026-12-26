@@ -42,7 +42,7 @@ export function PackageDealsSection() {
       <div className="max-w-5xl mx-auto px-4 sm:px-6">
         <div className="text-center mb-8 sm:mb-12">
           <p className="text-accent font-body text-xs uppercase tracking-[0.25em] mb-2 flex items-center justify-center gap-2">
-            📦 Package Deals 📦
+            Package Deals
           </p>
           <h2 className="text-xl sm:text-3xl lg:text-4xl font-heading text-foreground leading-tight">
             Save more when you book ahead

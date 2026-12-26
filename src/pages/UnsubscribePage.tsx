@@ -1,5 +1,6 @@
 import { useState, useEffect } from "react";
 import { useSearchParams } from "react-router-dom";
+import { PawPrint, PartyPopper } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
 
 export default function UnsubscribePage() {
@@ -65,7 +66,7 @@ export default function UnsubscribePage() {
         width: "100%",
       }}>
         {/* Logo / Brand */}
-        <div style={{ fontSize: "56px", marginBottom: "16px" }}>🐾</div>
+        <div style={{ fontSize: "56px", marginBottom: "16px" }}><PawPrint aria-hidden size={56} color="#FF6B35" style={{ display: "inline-block" }} /></div>
         <h1 style={{
           color: "#2D3142",
           fontSize: "24px",
@@ -183,7 +184,7 @@ export default function UnsubscribePage() {
               margin: "0 auto 20px",
               fontSize: "28px",
             }}>
-              🎉
+              <PartyPopper aria-hidden size={28} color="#FF6B35" />
             </div>
             <h2 style={{
               color: "#2D3142",

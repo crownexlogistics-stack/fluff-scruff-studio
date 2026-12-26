@@ -119,7 +119,7 @@ export default function PublicPackagesPage() {
         <div className="max-w-3xl mx-auto px-4 sm:px-6 text-center">
           <motion.div {...fadeUp}>
             <p className="text-accent font-body text-xs uppercase tracking-[0.25em] mb-3 flex items-center justify-center gap-2">
-              📦 Package Deals
+              Package Deals
             </p>
             <h1 className="text-3xl sm:text-4xl lg:text-5xl font-heading text-foreground leading-tight mb-4">
               Save More When You Book Ahead

@@ -11,7 +11,7 @@ import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/hooks/useAuth";
 import { useUserRole } from "@/hooks/useUserRole";
 import { Link } from "react-router-dom";
-import { ArrowLeft, Check } from "lucide-react";
+import { ArrowLeft, Check, Bath, Scissors, Medal, ClipboardList, Phone, CalendarDays, Dog, Users, Trophy, GraduationCap, MapPin, PawPrint, Star, CheckCircle2 } from "lucide-react";
 import { toast } from "sonner";
 
 const fadeUp = {
@@ -154,7 +154,7 @@ function RegistrationForm({ programme, onSuccess }: { programme: string; onSucce
         </Select>
       </div>
       <Button type="submit" disabled={submitting} className="w-full py-6 text-base rounded-xl font-bold" style={{ background: "hsl(18, 100%, 60%)" }}>
-        {submitting ? "Sending..." : "Send My Registration 🐾"}
+        {submitting ? "Sending..." : "Send My Registration"}
       </Button>
     </motion.form>
   );
@@ -189,7 +189,7 @@ export default function AcademyPage() {
 
   const courses = [
     {
-      emoji: "🛁",
+      Icon: Bath,
       title: "Groom Your Own Dog",
       duration: "Half Day • 3 Hours",
       price: "£300",
@@ -204,7 +204,7 @@ export default function AcademyPage() {
       ],
     },
     {
-      emoji: "✂️",
+      Icon: Scissors,
       title: "Full Day Grooming Masterclass",
       duration: "Full Day • 10am–5pm",
       price: "£250",
@@ -220,7 +220,7 @@ export default function AcademyPage() {
       ],
     },
     {
-      emoji: "🏅",
+      Icon: Medal,
       title: "Pro Skills Workshop",
       duration: "Full Day • Qualified Groomers Only",
       price: "£180",
@@ -231,10 +231,10 @@ export default function AcademyPage() {
   ];
 
   const steps = [
-    { emoji: "📝", title: "Apply Online", desc: "Fill in the short form below telling us which programme interests you and a little about yourself." },
-    { emoji: "📞", title: "We'll Be In Touch", desc: "We'll contact you within 48 hours to discuss your goals and confirm your spot." },
-    { emoji: "📅", title: "Pick Your Date", desc: "Choose a date that works for you. Small groups mean flexible scheduling." },
-    { emoji: "✂️", title: "Come & Groom", desc: "Arrive at our Hornchurch studio. Everything is set up and waiting for you." },
+    { Icon: ClipboardList, title: "Apply Online", desc: "Fill in the short form below telling us which programme interests you and a little about yourself." },
+    { Icon: Phone, title: "We'll Be In Touch", desc: "We'll contact you within 48 hours to discuss your goals and confirm your spot." },
+    { Icon: CalendarDays, title: "Pick Your Date", desc: "Choose a date that works for you. Small groups mean flexible scheduling." },
+    { Icon: Scissors, title: "Come & Groom", desc: "Arrive at our Hornchurch studio. Everything is set up and waiting for you." },
   ];
 
   const faqs = [
@@ -267,12 +267,12 @@ export default function AcademyPage() {
 
       {/* ── HERO ── */}
       <section className="relative overflow-hidden py-20 md:py-32">
-        <div className="absolute inset-0 opacity-[0.06]" style={{ backgroundImage: `url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='80' height='80' viewBox='0 0 80 80'%3E%3Ctext x='20' y='50' font-size='40'%3E🐾%3C/text%3E%3C/svg%3E")`, backgroundSize: "80px 80px" }} />
+        <div className="absolute inset-0 opacity-[0.06]" style={{ backgroundImage: `url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='80' height='80' viewBox='0 0 80 80'%3E%3Cg transform='translate(20 14) scale(1.7)' fill='none' stroke='%232D1B0E' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Ccircle cx='11' cy='4' r='2'/%3E%3Ccircle cx='18' cy='8' r='2'/%3E%3Ccircle cx='20' cy='16' r='2'/%3E%3Cpath d='M9 10a5 5 0 0 1 5 5v3.5a3.5 3.5 0 0 1-6.84 1.045Q6.52 17.48 4.46 16.84A3.5 3.5 0 0 1 5.5 10Z'/%3E%3C/g%3E%3C/svg%3E")`, backgroundSize: "80px 80px" }} />
         <div className="absolute inset-0" style={{ background: "linear-gradient(180deg, hsl(30, 100%, 98%) 0%, hsl(30, 80%, 92%) 100%)" }} />
         <motion.div className="relative max-w-3xl mx-auto px-4 text-center" initial="hidden" animate="visible" variants={staggerContainer}>
           <motion.div variants={fadeUp}>
             <span className="inline-block px-4 py-1.5 rounded-full text-sm font-bold text-primary-foreground mb-6" style={{ background: "hsl(18, 100%, 60%)" }}>
-              🐾 Now Accepting Applications
+              <PawPrint aria-hidden className="inline-block h-[1em] w-[1em] align-[-0.125em] mr-[0.3em]" />Now Accepting Applications
             </span>
           </motion.div>
           <motion.h1 variants={fadeUp} className="font-heading text-4xl md:text-6xl leading-tight mb-4" style={{ color: "hsl(20, 60%, 12%)" }}>
@@ -290,7 +290,7 @@ export default function AcademyPage() {
             </Button>
           </motion.div>
           <motion.p variants={fadeUp} className="text-sm" style={{ color: "hsla(20, 60%, 12%, 0.55)" }}>
-            📍 138 Hillview Avenue, Hornchurch RM11 2DL &nbsp;•&nbsp; Small groups &nbsp;•&nbsp; Hands-on from day one
+            <MapPin aria-hidden className="inline-block h-[1em] w-[1em] align-[-0.125em] mr-[0.25em]" />138 Hillview Avenue, Hornchurch RM11 2DL &nbsp;•&nbsp; Small groups &nbsp;•&nbsp; Hands-on from day one
           </motion.p>
         </motion.div>
       </section>
@@ -303,13 +303,13 @@ export default function AcademyPage() {
           </motion.h2>
           <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
             {[
-              { emoji: "🐶", title: "Real Dogs, Real Grooms", desc: "You'll work on actual client dogs from day one — not mannequins, not fake fur. Real experience from your very first session." },
-              { emoji: "👥", title: "Tiny Groups", desc: "Maximum 3 students per session. You get personal attention, not a classroom experience. Our instructor knows your name and your goals." },
-              { emoji: "✂️", title: "All Skill Levels Welcome", desc: "Never groomed before? Perfect. Already grooming but want to level up? Also perfect. We tailor every session to where you are right now." },
-              { emoji: "🏆", title: "No Fluff (Just Scruff)", desc: "No exams. No certificates to chase. Just pure hands-on grooming skill taught by professionals who do this every single day." },
+              { Icon: Dog, title: "Real Dogs, Real Grooms", desc: "You'll work on actual client dogs from day one — not mannequins, not fake fur. Real experience from your very first session." },
+              { Icon: Users, title: "Tiny Groups", desc: "Maximum 3 students per session. You get personal attention, not a classroom experience. Our instructor knows your name and your goals." },
+              { Icon: Scissors, title: "All Skill Levels Welcome", desc: "Never groomed before? Perfect. Already grooming but want to level up? Also perfect. We tailor every session to where you are right now." },
+              { Icon: Trophy, title: "No Fluff (Just Scruff)", desc: "No exams. No certificates to chase. Just pure hands-on grooming skill taught by professionals who do this every single day." },
             ].map((card) => (
               <motion.div key={card.title} variants={fadeUp} className="bg-card rounded-2xl p-6 shadow-sm border border-border">
-                <span className="text-3xl mb-3 block">{card.emoji}</span>
+                <span aria-hidden className="mb-3 flex h-9 items-center"><card.Icon className="h-[30px] w-[30px]" color="hsl(18, 100%, 60%)" /></span>
                 <h3 className="font-heading text-xl mb-2" style={{ color: "hsl(20, 60%, 12%)" }}>{card.title}</h3>
                 <p className="text-muted-foreground text-sm leading-relaxed">{card.desc}</p>
               </motion.div>
@@ -331,9 +331,9 @@ export default function AcademyPage() {
           {/* ── MONTH-LONG PROGRAMME (FIRST — FLAGSHIP) ── */}
           <motion.div initial="hidden" whileInView="visible" viewport={{ once: true, amount: 0.1 }} variants={fadeUp} className="relative rounded-2xl p-8 md:p-10 mb-8 flex flex-col" style={{ background: "#2D1B0E" }}>
             <span className="absolute -top-3 left-4 px-3 py-1 rounded-full text-xs font-bold" style={{ background: "#FFB800", color: "#2D1B0E" }}>
-              ⭐ Most Comprehensive
+              <Star aria-hidden className="inline-block h-[1em] w-[1em] align-[-0.125em] mr-[0.3em]" fill="currentColor" />Most Comprehensive
             </span>
-            <span className="text-4xl mb-3">🎓</span>
+            <span aria-hidden className="mb-3 flex h-10 items-center"><GraduationCap className="h-9 w-9" color="#FFB800" /></span>
             <h3 className="font-heading text-2xl md:text-3xl mb-1" style={{ color: "white" }}>Month-Long Grooming Programme</h3>
             <p className="text-sm mb-4" style={{ color: "rgba(255,255,255,0.6)" }}>4 Weeks · 3 Days Per Week · Mostly Hands-On</p>
             <p className="font-heading text-4xl mb-0" style={{ color: "#FFB800" }}>£2,800</p>
@@ -378,8 +378,8 @@ export default function AcademyPage() {
 
             {submitted === monthLongProgrammeKey ? (
               <div className="bg-white/10 rounded-xl p-6 text-center">
-                <p className="text-2xl mb-2">✅</p>
-                <p className="font-heading text-lg" style={{ color: "white" }}>Thank you {submitted.split("|||")[0]}! We have received your registration and will be in touch within 2 working days. 🐾</p>
+                <p aria-hidden className="mb-2 flex h-8 items-center justify-center"><CheckCircle2 className="h-6 w-6" color="#4ADE80" /></p>
+                <p className="font-heading text-lg" style={{ color: "white" }}>Thank you {submitted.split("|||")[0]}! We have received your registration and will be in touch within 2 working days.</p>
               </div>
             ) : (
               <>
@@ -388,7 +388,7 @@ export default function AcademyPage() {
                   style={{ background: "hsl(18, 100%, 60%)" }}
                   onClick={() => handleRegisterClick(monthLongProgrammeKey)}
                 >
-                  {openForm === monthLongProgrammeKey ? "Hide Form" : "Register Your Interest 🐾"}
+                  {openForm === monthLongProgrammeKey ? "Hide Form" : "Register Your Interest"}
                 </Button>
                 {openForm === monthLongProgrammeKey && (
                   <RegistrationForm
@@ -410,7 +410,7 @@ export default function AcademyPage() {
                   variants={fadeUp}
                   className="relative bg-card rounded-2xl p-6 shadow-sm border border-border flex flex-col"
                 >
-                  <span className="text-3xl mb-2">{c.emoji}</span>
+                  <span aria-hidden className="mb-2 flex h-9 items-center"><c.Icon className="h-[30px] w-[30px]" color="hsl(18, 100%, 60%)" /></span>
                   <h3 className="font-heading text-xl mb-1" style={{ color: "hsl(20, 60%, 12%)" }}>{c.title}</h3>
                   <p className="text-xs text-muted-foreground mb-3">{c.duration}</p>
                   <p className="font-heading text-3xl mb-0" style={{ color: "hsl(18, 100%, 60%)" }}>{c.price}</p>
@@ -436,8 +436,8 @@ export default function AcademyPage() {
 
                   {submitted === programmeKey ? (
                     <div className="bg-muted rounded-xl p-4 text-center">
-                      <p className="text-xl mb-1">✅</p>
-                      <p className="text-sm font-medium" style={{ color: "hsl(20, 60%, 12%)" }}>Thank you! We'll be in touch within 2 working days. 🐾</p>
+                      <p aria-hidden className="mb-1 flex h-7 items-center justify-center"><CheckCircle2 className="h-5 w-5" color="hsl(145, 60%, 40%)" /></p>
+                      <p className="text-sm font-medium" style={{ color: "hsl(20, 60%, 12%)" }}>Thank you! We'll be in touch within 2 working days.</p>
                     </div>
                   ) : (
                     <>
@@ -446,7 +446,7 @@ export default function AcademyPage() {
                         style={{ background: "hsl(18, 100%, 60%)" }}
                         onClick={() => handleRegisterClick(programmeKey)}
                       >
-                        {openForm === programmeKey ? "Hide Form" : "Register Your Interest 🐾"}
+                        {openForm === programmeKey ? "Hide Form" : "Register Your Interest"}
                       </Button>
                       {openForm === programmeKey && (
                         <RegistrationForm
@@ -475,7 +475,7 @@ export default function AcademyPage() {
                 <div className="w-14 h-14 mx-auto rounded-full flex items-center justify-center text-2xl mb-3 text-primary-foreground font-bold" style={{ background: "hsl(18, 100%, 60%)" }}>
                   {i + 1}
                 </div>
-                <span className="text-2xl block mb-1">{s.emoji}</span>
+                <span aria-hidden className="mb-1 flex h-8 items-center justify-center"><s.Icon className="h-6 w-6" color="hsl(18, 100%, 60%)" /></span>
                 <h3 className="font-heading text-lg mb-2" style={{ color: "hsl(20, 60%, 12%)" }}>{s.title}</h3>
                 <p className="text-sm text-muted-foreground leading-relaxed">{s.desc}</p>
               </motion.div>
@@ -492,7 +492,7 @@ export default function AcademyPage() {
           </motion.h2>
           <div className="grid grid-cols-1 md:grid-cols-2 gap-8 items-center">
             <motion.div variants={fadeUp} className="rounded-2xl p-8 md:p-10 relative overflow-hidden min-h-[280px] flex items-center justify-center" style={{ background: "hsl(18, 100%, 60%)" }}>
-              <div className="absolute inset-0 opacity-10" style={{ backgroundImage: `url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='100' height='100' viewBox='0 0 100 100'%3E%3Ctext x='25' y='65' font-size='55'%3E🐾%3C/text%3E%3C/svg%3E")`, backgroundSize: "100px 100px" }} />
+              <div className="absolute inset-0 opacity-10" style={{ backgroundImage: `url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='100' height='100' viewBox='0 0 100 100'%3E%3Cg transform='translate(25 18) scale(2.3)' fill='none' stroke='%232D1B0E' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Ccircle cx='11' cy='4' r='2'/%3E%3Ccircle cx='18' cy='8' r='2'/%3E%3Ccircle cx='20' cy='16' r='2'/%3E%3Cpath d='M9 10a5 5 0 0 1 5 5v3.5a3.5 3.5 0 0 1-6.84 1.045Q6.52 17.48 4.46 16.84A3.5 3.5 0 0 1 5.5 10Z'/%3E%3C/g%3E%3C/svg%3E")`, backgroundSize: "100px 100px" }} />
               <p className="relative font-heading text-2xl md:text-3xl text-center leading-snug" style={{ color: "white" }}>
                 Est. 2024<br />Hornchurch<br />Professional Studio
               </p>
@@ -505,7 +505,7 @@ export default function AcademyPage() {
                 Our studio has everything you need: professional baths, high-velocity dryers, top-of-the-range scissors and clippers, and an instructor who grooms for a living.
               </p>
               <p className="text-sm text-muted-foreground">
-                📍 138 Hillview Avenue, Hornchurch RM11 2DL<br />
+                <MapPin aria-hidden className="inline-block h-[1em] w-[1em] align-[-0.125em] mr-[0.25em]" />138 Hillview Avenue, Hornchurch RM11 2DL<br />
                 Easy parking &nbsp;•&nbsp; 5 min from Hornchurch Station
               </p>
             </motion.div>

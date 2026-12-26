@@ -1,4 +1,5 @@
 import { useEffect, useRef } from "react";
+import { Heart, Home, PawPrint, Phone, Star } from "lucide-react";
 import heroDog from "@/assets/hero-shop.jpg";
 
 interface HeroSectionProps {
@@ -63,7 +64,12 @@ export function HeroSection({ onBook }: HeroSectionProps) {
           style={{ ...animStyle("0.35s", "15px"), color: "#8B6F5C" }}
           className="font-body text-[13px]"
         >
-          ⭐⭐⭐⭐⭐ 4.9 from 69+ Google reviews
+          <span aria-hidden className="inline-flex align-[-0.125em]">
+            {[0, 1, 2, 3, 4].map((i) => (
+              <Star key={i} className="h-[1em] w-[1em] mx-[0.04em]" fill="#FBBC04" color="#FBBC04" />
+            ))}
+          </span>{" "}
+          4.9 from 69+ Google reviews
         </p>
 
         {/* Buttons */}
@@ -82,7 +88,7 @@ export function HeroSection({ onBook }: HeroSectionProps) {
               boxShadow: "0 4px 20px rgba(255,107,53,0.35)",
             }}
           >
-            🐾 Book My Pup In
+            Book My Pup In
           </button>
           <a
             href="tel:01708606655"
@@ -96,7 +102,8 @@ export function HeroSection({ onBook }: HeroSectionProps) {
               height: "52px",
             }}
           >
-            📞 Call Us
+            <Phone aria-hidden className="h-[1em] w-[1em] mr-[0.3em]" />
+            Call Us
           </a>
         </div>
 
@@ -107,12 +114,14 @@ export function HeroSection({ onBook }: HeroSectionProps) {
           className="flex items-center justify-center gap-6 pt-1"
         >
           {[
-            { icon: "🏠", label: "Family Run" },
-            { icon: "✂️", label: "All Breeds" },
-            { icon: "💛", label: "Dogs First" },
+            { Icon: Home, label: "Family Run" },
+            { Icon: PawPrint, label: "All Breeds" },
+            { Icon: Heart, label: "Dogs First" },
           ].map((item) => (
             <div key={item.label} className="flex items-center gap-1.5">
-              <span className="text-sm">{item.icon}</span>
+              <span aria-hidden className="text-sm inline-flex h-5 w-[1.15em] items-center justify-center">
+                <item.Icon className="h-[1em] w-[1em]" color="#FF6B35" />
+              </span>
               <span className="font-body text-xs" style={{ color: "#8B6F5C" }}>
                 {item.label}
               </span>

@@ -95,7 +95,7 @@ export default function WelcomePage() {
       toast({ title: "Error setting password", description: error.message, variant: "destructive" });
     } else {
       window.gtag?.("event", "sign_up", { method: "invite" });
-      toast({ title: "Password set! 🎉", description: "You're all set. Taking you to your account..." });
+      toast({ title: "Password set!", description: "You're all set. Taking you to your account..." });
       setPasswordSet(true);
     }
   };
@@ -124,7 +124,7 @@ export default function WelcomePage() {
           className="text-3xl font-bold"
           style={{ fontFamily: "'Fredoka One', 'Nunito', sans-serif", color: "#1a1a1a" }}
         >
-          Almost there! 🐾
+          Almost there!
         </h1>
 
         <p

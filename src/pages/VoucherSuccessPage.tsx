@@ -35,7 +35,7 @@ export default function VoucherSuccessPage() {
           <p className="text-muted-foreground">Confirming your payment — this only takes a moment.</p>
         </>)}
         {state === "slow" && (<>
-          <h1 className="font-heading text-2xl">Payment received 🐾</h1>
+          <h1 className="font-heading text-2xl">Payment received</h1>
           <p className="text-muted-foreground">Your gift card is on its way by email. If it hasn't arrived in 10 minutes, call us on 01708 606655 and we'll resend it.</p>
           <Button asChild><Link to="/">Back to home</Link></Button>
         </>)}

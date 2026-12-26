@@ -133,7 +133,7 @@ export default function PackageBookingConfirmedPage() {
           >
             <CheckCircle2 className="h-20 w-20 text-green-500 mx-auto" />
           </motion.div>
-          <h1 className="text-2xl sm:text-3xl font-heading text-foreground">Your package is booked! 🐾</h1>
+          <h1 className="text-2xl sm:text-3xl font-heading text-foreground">Your package is booked!</h1>
           <p className="text-muted-foreground text-sm font-body max-w-sm mx-auto">
             Check your email — we've sent you a confirmation and a link to sign your agreement. You'll receive a reminder before each session.
           </p>

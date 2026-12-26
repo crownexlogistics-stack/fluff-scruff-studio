@@ -731,7 +731,7 @@ export default function BookPackagePage() {
               <p className="text-xs text-muted-foreground text-center font-body mb-2">Choose a date and time for each session</p>
               {sessions[0]?.groomerId === "any" && !packageGroomerId && (
                 <p className="text-[11px] text-accent text-center font-body mb-4 px-4">
-                  💡 Once you pick session 1's date and time, we'll lock in your groomer so all sessions stay with the same person — keeps things consistent for your dog.
+                  Once you pick session 1's date and time, we'll lock in your groomer so all sessions stay with the same person — keeps things consistent for your dog.
                 </p>
               )}
               {!sessions[0]?.groomerId || sessions[0]?.groomerId !== "any" ? <div className="mb-4" /> : null}

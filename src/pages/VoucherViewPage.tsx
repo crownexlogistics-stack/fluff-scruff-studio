@@ -54,7 +54,7 @@ export default function VoucherViewPage() {
     <div className="min-h-screen bg-background print:bg-background">
       <header className="max-w-xl mx-auto px-4 pt-6 flex justify-center print:hidden"><Link to="/"><img src={logo} alt="Fluff & Scruff" className="h-14 w-auto" /></Link></header>
       <main className="max-w-xl mx-auto px-4 py-8 space-y-6 text-center">
-        {params.get("new") && <p className="rounded-xl bg-primary/10 text-primary font-semibold py-2 print:hidden">Payment successful — your gift card has been sent 🎉</p>}
+        {params.get("new") && <p className="rounded-xl bg-primary/10 text-primary font-semibold py-2 print:hidden">Payment successful — your gift card has been sent</p>}
         <div>
           <h1 className="font-heading text-3xl">{v.from ? `A gift from ${v.from}` : "Your Fluff & Scruff gift card"}</h1>
           {v.description && <p className="text-muted-foreground mt-1">{v.description}</p>}

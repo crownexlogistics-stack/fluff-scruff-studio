@@ -1,6 +1,6 @@
 import { useState, useEffect } from "react";
 import { useNavigate, Navigate, useLocation } from "react-router-dom";
-import { Phone, MapPin, Clock, Instagram, Facebook, PawPrint, Star } from "lucide-react";
+import { Phone, MapPin, Clock, Instagram, Facebook, PawPrint, Star, Home, GraduationCap, Heart } from "lucide-react";
 import { CustomerMenu } from "@/components/CustomerMenu";
 import { useAuth } from "@/hooks/useAuth";
 import { useUserRole } from "@/hooks/useUserRole";
@@ -122,7 +122,7 @@ const CustomerHome = () => {
         <div className="max-w-4xl mx-auto px-4 sm:px-6">
           <div className="text-center mb-8">
             <p className="text-accent font-body text-xs uppercase tracking-[0.25em] mb-2 flex items-center justify-center gap-2">
-              🐾 Our Story 🐾
+              Our Story
             </p>
             <h2 className="text-2xl sm:text-3xl lg:text-4xl font-heading text-foreground">
               We're obsessed with dogs. Genuinely.
@@ -131,7 +131,7 @@ const CustomerHome = () => {
 
           <div className="bg-card p-6 sm:p-8 shadow-[0_4px_20px_rgba(0,0,0,0.06)]" style={{ borderRadius: '28px' }}>
             <span className="inline-block bg-accent/10 text-accent font-body font-bold text-xs px-4 py-1.5 mb-4" style={{ borderRadius: '30px' }}>
-              🏡 Family-Run Business
+              <Home aria-hidden className="inline-block h-[1em] w-[1em] align-[-0.125em] mr-[0.3em]" />Family-Run Business
             </span>
             <h3 className="font-heading text-lg text-foreground mb-3">Every dog deserves the very best care</h3>
             <div className="space-y-4 text-muted-foreground font-body text-sm leading-relaxed">
@@ -143,9 +143,9 @@ const CustomerHome = () => {
               </p>
             </div>
             <div className="flex flex-wrap gap-2 mt-5">
-              {["✂️ All Breeds", "🌟 Expert Groomers", "💛 Dog Lovers", "📍 Hornchurch"].map(tag => (
+              {([[PawPrint, "All Breeds"], [GraduationCap, "Expert Groomers"], [Heart, "Dog Lovers"], [MapPin, "Hornchurch"]] as const).map(([TagIcon, tag]) => (
                 <span key={tag} className="bg-warm-light text-accent font-body font-semibold text-xs px-4 py-2" style={{ borderRadius: '30px' }}>
-                  {tag}
+                  <TagIcon aria-hidden className="inline-block h-[1em] w-[1em] align-[-0.125em] mr-[0.3em]" />{tag}
                 </span>
               ))}
             </div>
@@ -157,7 +157,7 @@ const CustomerHome = () => {
       <section className="py-12 sm:py-16" style={{ background: "#FFFAF4" }}>
         <div className="max-w-3xl mx-auto px-4 sm:px-6 text-center">
           <h2 className="text-xl sm:text-2xl font-heading text-foreground mb-3">
-            🎓 Thinking About a Career in Dog Grooming?
+            <GraduationCap aria-hidden className="inline-block h-[1em] w-[1em] align-[-0.125em] mr-[0.25em] text-accent" />Thinking About a Career in Dog Grooming?
           </h2>
           <p className="text-muted-foreground font-body text-sm sm:text-base mb-6 max-w-xl mx-auto leading-relaxed">
             We offer hands-on professional training inside our working salon. Small groups, real dogs, real skills.
@@ -177,7 +177,7 @@ const CustomerHome = () => {
         <div className="max-w-6xl mx-auto px-4 sm:px-6">
           <div className="text-center mb-10">
             <p className="text-accent font-body text-xs uppercase tracking-[0.25em] mb-2 flex items-center justify-center gap-2">
-              📍 Come Say Hello 📍
+              Come Say Hello
             </p>
             <h2 className="text-2xl sm:text-3xl lg:text-4xl font-heading text-foreground">We'd love to meet you and your pup!</h2>
           </div>
@@ -193,7 +193,7 @@ const CustomerHome = () => {
                 <MapPin className="h-5 w-5 text-accent" />
               </div>
               <div>
-                <h3 className="font-heading text-sm text-foreground mb-1">📍 Find Us</h3>
+                <h3 className="font-heading text-sm text-foreground mb-1">Find Us</h3>
                 <p className="text-sm text-muted-foreground font-body leading-relaxed">138 Hillview Avenue, Hornchurch RM11 2DL</p>
               </div>
             </a>
@@ -205,7 +205,7 @@ const CustomerHome = () => {
                 <Phone className="h-5 w-5 text-accent" />
               </div>
               <div>
-                <h3 className="font-heading text-sm text-foreground mb-1">📞 Call Us</h3>
+                <h3 className="font-heading text-sm text-foreground mb-1">Call Us</h3>
                 <a href="tel:01708606655" className="block text-sm text-muted-foreground font-body leading-relaxed hover:underline">
                   01708 606655
                 </a>
@@ -228,7 +228,7 @@ const CustomerHome = () => {
                 <Clock className="h-5 w-5 text-accent" />
               </div>
               <div>
-                <h3 className="font-heading text-sm text-foreground mb-1">🕐 Opening Hours</h3>
+                <h3 className="font-heading text-sm text-foreground mb-1">Opening Hours</h3>
                 <p className="text-sm text-muted-foreground font-body leading-relaxed">Mon – Sat · 8:00am – 5:00pm</p>
               </div>
             </div>
@@ -252,7 +252,7 @@ const CustomerHome = () => {
         <div className="absolute inset-0 opacity-5" style={{ backgroundImage: "url(\"data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='40' height='40' viewBox='0 0 24 24' fill='white'%3E%3Cpath d='M12 2C7.58 2 4 5.58 4 10c0 2.24.92 4.27 2.4 5.72L12 22l5.6-6.28A7.96 7.96 0 0020 10c0-4.42-3.58-8-8-8z'/%3E%3C/svg%3E\")" }} />
         <div className="relative max-w-3xl mx-auto px-4 sm:px-6 text-center space-y-4">
           <h2 className="text-2xl sm:text-3xl lg:text-4xl font-heading text-white">
-            Your dog called. They want a spa day. 📞
+            Your dog called. They want a spa day.
           </h2>
           <p className="text-white/90 font-body text-base">Book online in 60 seconds.</p>
           <button
@@ -260,7 +260,7 @@ const CustomerHome = () => {
             className="bg-white text-accent font-bold font-body text-base px-10 py-4 hover:bg-white/95 transition-all active:scale-[0.97] shadow-xl"
             style={{ borderRadius: '30px' }}
           >
-            Let's Get Fluffy! 🐶
+            Let's Get Fluffy!
           </button>
         </div>
       </section>

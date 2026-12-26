@@ -58,7 +58,7 @@ export function GoogleReviews() {
         <div className="max-w-6xl mx-auto px-4 sm:px-6">
           <div className="text-center mb-8">
             <p className="text-white font-body text-xs uppercase tracking-[0.25em] mb-2 flex items-center justify-center gap-2">
-              ❤️ What Our Customers Say ❤️
+              What Our Customers Say
             </p>
             <h2 className="text-2xl sm:text-3xl font-heading text-foreground">Loading reviews...</h2>
           </div>
@@ -86,7 +86,7 @@ export function GoogleReviews() {
       <div className="max-w-6xl mx-auto px-4 sm:px-6">
         <div className="text-center mb-8">
           <p className="text-white font-body text-xs uppercase tracking-[0.25em] mb-2 flex items-center justify-center gap-2">
-            ❤️ What Our Customers Say ❤️
+            What Our Customers Say
           </p>
           <h2 className="text-2xl sm:text-3xl font-heading text-foreground mb-3">
             We treat them like our own

@@ -1,7 +1,7 @@
 import { safeUuid } from "@/lib/safeUuid";
 import { useState, useRef, useEffect, useCallback } from "react";
 import { motion, AnimatePresence } from "framer-motion";
-import { Send, Phone, Minus, X } from "lucide-react";
+import { Send, Phone, Minus, X, PawPrint, Dog } from "lucide-react";
 import { useNavigate } from "react-router-dom";
 import { supabase } from "@/integrations/supabase/client";
 import { useIsMobile } from "@/hooks/use-mobile";
@@ -32,9 +32,9 @@ const WELCOME_MESSAGE: ChatMessage = {
 };
 
 const QUICK_REPLIES = [
-  "📅 Check availability",
-  "💰 Pricing",
-  "✂️ Our services",
+  "Check availability",
+  "Pricing",
+  "Our services",
 ];
 
 const SESSION_KEY = "scruff-chat-session";
@@ -317,7 +317,7 @@ export function AIChatWidget() {
                     border: "1px solid #e8d8ca",
                   }}
                 >
-                  Hi! 👋 Need help? I'm Scruff!
+                  Hi! Need help? I'm Scruff!
                   <div className="absolute bottom-0 right-5 translate-y-1/2 rotate-45 w-2 h-2 bg-white border-r border-b" style={{ borderColor: "#e8d8ca" }} />
                 </motion.div>
               )}
@@ -354,9 +354,9 @@ export function AIChatWidget() {
                 borderRadius: "50%",
                 background: "#FF6B35",
               }}
-              title="Chat with Scruff 🐾"
+              title="Chat with Scruff"
             >
-              <span className="text-2xl">🐾</span>
+              <PawPrint aria-hidden className="h-6 w-6 text-white" />
             </motion.button>
           </motion.div>
         )}
@@ -393,7 +393,7 @@ export function AIChatWidget() {
               style={{ background: "#FF6B35" }}
             >
               <div className="relative w-9 h-9 rounded-full bg-white flex items-center justify-center text-lg shrink-0">
-                🐶
+                <Dog aria-hidden className="h-[1em] w-[1em]" color="#FF6B35" />
                 <span
                   className="absolute -bottom-0.5 -right-0.5 w-3 h-3 rounded-full border-2"
                   style={{ background: "#4ADE80", borderColor: "#FF6B35" }}
@@ -452,7 +452,7 @@ export function AIChatWidget() {
                       End this chat?
                     </p>
                     <p className="text-xs mb-4" style={{ color: "#A89585", fontFamily: "Nunito, sans-serif" }}>
-                      Your conversation will be saved if you want to come back 🐾
+                      Your conversation will be saved if you want to come back
                     </p>
                     <div className="flex gap-2 justify-center">
                       <button
@@ -491,7 +491,7 @@ export function AIChatWidget() {
                   >
                     {msg.role === "assistant" && (
                       <div className="w-7 h-7 rounded-full bg-white flex items-center justify-center text-sm shrink-0 shadow-sm">
-                        🐶
+                        <Dog aria-hidden className="h-[1em] w-[1em]" color="#FF6B35" />
                       </div>
                     )}
                     <div
@@ -539,7 +539,7 @@ export function AIChatWidget() {
                             className="text-xs font-bold px-3 py-1.5 rounded-full text-white"
                             style={{ background: "#FF6B35", fontFamily: "Nunito, sans-serif" }}
                           >
-                            Book Now 🐾
+                            Book Now
                           </button>
                         )}
                         {msg.show_whatsapp_button && (
@@ -550,7 +550,7 @@ export function AIChatWidget() {
                             className="text-xs font-bold px-3 py-1.5 rounded-full text-white inline-flex items-center gap-1"
                             style={{ background: "#25D366" }}
                           >
-                            WhatsApp Us 💬
+                            WhatsApp Us
                           </a>
                         )}
                         {msg.show_call_button && (
@@ -572,7 +572,7 @@ export function AIChatWidget() {
                         className="text-[11px] italic"
                         style={{ color: "#A89585", fontFamily: "Nunito, sans-serif" }}
                       >
-                        Ready to book? It only takes 2 minutes 🐾{" "}
+                        Ready to book? It only takes 2 minutes{" "}
                         <button
                           onClick={() => {
                             setBookingTapped(true);
@@ -621,7 +621,7 @@ export function AIChatWidget() {
               {isTyping && (
                 <div className="flex items-end gap-2">
                   <div className="w-7 h-7 rounded-full bg-white flex items-center justify-center text-sm shrink-0 shadow-sm">
-                    🐶
+                    <Dog aria-hidden className="h-[1em] w-[1em]" color="#FF6B35" />
                   </div>
                   <div className="px-4 py-3 rounded-2xl bg-white shadow-sm flex gap-1">
                     {[0, 1, 2].map((i) => (
