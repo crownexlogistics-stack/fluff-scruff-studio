@@ -148,14 +148,14 @@ const CustomerHome = () => {
                 <div className="flex-1 overflow-y-auto overscroll-contain px-3 py-3">
                   <div className="divide-y divide-border/40">
                     <a href="#services" onClick={() => setMobileMenuOpen(false)} className={menuRowClass}><MenuItem icon={Scissors} label="Services" /></a>
-                    <a href="#about" onClick={() => setMobileMenuOpen(false)} className={menuRowClass}><MenuItem icon={Info} label="About" /></a>
-                    <a href="#contact" onClick={() => setMobileMenuOpen(false)} className={menuRowClass}><MenuItem icon={Phone} label="Contact" /></a>
                     <Link to="/packages" onClick={() => setMobileMenuOpen(false)} className={menuRowClass}><MenuItem icon={Package} label="Package Deals" /></Link>
-                    <Link to="/vouchers" onClick={() => setMobileMenuOpen(false)} className={menuRowClass}><MenuItem icon={Gift} label="Gift Vouchers" /></Link>
                     {websiteShopProducts.length > 0 && (
                       <Link to="/salon-shop" onClick={() => setMobileMenuOpen(false)} className={menuRowClass}><MenuItem icon={ShoppingBag} label="Shop" /></Link>
                     )}
+                    <Link to="/vouchers" onClick={() => setMobileMenuOpen(false)} className={menuRowClass}><MenuItem icon={Gift} label="Gift Vouchers" /></Link>
                     <Link to="/academy" onClick={() => setMobileMenuOpen(false)} className={menuRowClass}><MenuItem icon={GraduationCap} label="Academy" /></Link>
+                    <a href="#about" onClick={() => setMobileMenuOpen(false)} className={menuRowClass}><MenuItem icon={Info} label="About" /></a>
+                    <a href="#contact" onClick={() => setMobileMenuOpen(false)} className={menuRowClass}><MenuItem icon={Phone} label="Contact" /></a>
                     {accountLink && (
                       <Link to={accountLink} onClick={() => setMobileMenuOpen(false)} className={menuRowClass}><MenuItem icon={UserRound} label="My Account" /></Link>
                     )}
