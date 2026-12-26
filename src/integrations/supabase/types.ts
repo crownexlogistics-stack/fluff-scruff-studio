@@ -4233,6 +4233,7 @@ export type Database = {
           photo_path: string | null
           shelf_price: number
           short_name: string
+          show_on_website: boolean
           updated_at: string
         }
         ComputedFields: never
@@ -4245,6 +4246,7 @@ export type Database = {
           photo_path?: string | null
           shelf_price: number
           short_name: string
+          show_on_website?: boolean
           updated_at?: string
         }
         Update: {
@@ -4256,6 +4258,7 @@ export type Database = {
           photo_path?: string | null
           shelf_price?: number
           short_name?: string
+          show_on_website?: boolean
           updated_at?: string
         }
         Relationships: []
@@ -5345,6 +5348,16 @@ export type Database = {
           sold_at: string
           unit_price: number
           voided_at: string
+        }[]
+      }
+      shop_public_catalogue: {
+        Args: Record<PropertyKey, never>
+        Returns: {
+          in_stock: boolean
+          name: string
+          photo_path: string
+          shelf_price: number
+          short_name: string
         }[]
       }
       shop_record_sale: {

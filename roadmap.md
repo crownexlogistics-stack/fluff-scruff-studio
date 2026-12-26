@@ -32,4 +32,6 @@
 
 - [x] Shop phase 1: shop records, private photo storage, admin Shop page (Products, Stock history, Sales, Reports, Adjust stock, admin Record a sale).
 - [x] Shop phase 2: groomer storefront and tap-to-sell (built and browser-tested; not published).
-- [ ] Shop phase 3: read-only public page (waits for separate approval).
+- [x] Shop phase 3 part A: public page /salon-shop and "Show on website" switch (built and tested; not published).
+- [ ] Shop phase 3 part B: homepage teaser (waits for the owner's go-ahead after part A is published).
+- [ ] Shop phase 3 part C: Shop link in the homepage menu (waits for the owner's go-ahead after part B).

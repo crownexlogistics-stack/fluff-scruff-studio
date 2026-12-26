@@ -7,6 +7,7 @@ import { Switch } from "@/components/ui/switch";
 import { Label } from "@/components/ui/label";
 import { Skeleton } from "@/components/ui/skeleton";
 import { toast } from "sonner";
+import { WebsiteSwitch } from "./WebsiteSwitch";
 import { Archive, ArchiveRestore, PackagePlus, PawPrint, Pencil, Plus, ShoppingBag, SlidersHorizontal } from "lucide-react";
 import { gbp, isLowStock } from "@/lib/shop";
 import { ShopProduct, shopError, useRefreshShop, useShopProducts } from "./shopData";
@@ -82,6 +83,7 @@ export function ProductsTab() {
                 <Button size="sm" variant="outline" disabled={p.stock < 1} onClick={() => setOpen({ kind: "sale", product: p })}><ShoppingBag className="mr-1.5 h-4 w-4" />Record a sale</Button>
                 <Button size="sm" variant="ghost" onClick={() => setOpen({ kind: "edit", product: p })}><Pencil className="mr-1.5 h-4 w-4" />Edit</Button>
               </>}
+              <WebsiteSwitch productId={p.id} />
               <Button size="sm" variant="ghost" disabled={archive.isPending} onClick={() => archive.mutate(p)}>
                 {p.is_archived ? <><ArchiveRestore className="mr-1.5 h-4 w-4" />Restore</> : <><Archive className="mr-1.5 h-4 w-4" />Archive</>}
               </Button>

@@ -57,6 +57,7 @@ import CouponsPage from "./pages/CouponsPage";
 import CustomerProfilePage from "./pages/CustomerProfilePage";
 import FinancePage from "./pages/FinancePage";
 import ShopEntry from "./pages/ShopEntry";
+import SalonShopPage from "./pages/SalonShopPage";
 import { ProtectedRoute } from "./components/ProtectedRoute";
 import { ScrollToTop } from "./components/ScrollToTop";
 import BookingEntryPage from "./pages/BookingEntryPage";
@@ -128,6 +129,7 @@ const App = () => (
           <Route path="/book" element={<BookingEntryPage />} />
           <Route path="/intake/:token" element={<PhoneIntakeFormPage />} />
           <Route path="/terms" element={<TermsPage />} />
+          <Route path="/salon-shop" element={<SalonShopPage />} />
           <Route path="/vouchers" element={<VouchersPage />} />
           <Route path="/vouchers/success" element={<VoucherSuccessPage />} />
           <Route path="/v/:token" element={<VoucherViewPage />} />
