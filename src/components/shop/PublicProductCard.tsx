@@ -1,4 +1,4 @@
-import { PawPrint } from "lucide-react";
+import { MoreHorizontal, PawPrint } from "lucide-react";
 import { gbp } from "@/lib/shop";
 import type { PublicShopProduct } from "./publicShopData";
 
@@ -42,10 +42,10 @@ export function PublicProductCard({ product, onOpen }: { product: PublicShopProd
         )}
       </div>
       <div className="flex min-w-0 flex-1 flex-col gap-1.5 p-3.5 sm:p-5">
-        {product.department && (
-          <p className="truncate text-[11px] font-bold uppercase tracking-[0.12em] text-muted-foreground">{product.department}</p>
-        )}
-        <h2 className="line-clamp-2 min-h-[2.5rem] font-heading text-base leading-tight sm:min-h-[2.75rem] sm:text-lg">{product.short_name}</h2>
+        <div className="flex items-start gap-1">
+          <h2 className="line-clamp-2 min-h-[2.5rem] flex-1 font-heading text-base leading-tight sm:min-h-[2.75rem] sm:text-lg">{product.short_name}</h2>
+          <MoreHorizontal className="mt-0.5 h-5 w-5 shrink-0 text-muted-foreground/70" aria-hidden="true" />
+        </div>
         <p className={`mt-auto pt-1 text-2xl font-extrabold leading-none sm:text-3xl ${out ? "text-muted-foreground" : "text-foreground"}`}>
           {gbp(product.price)}
         </p>

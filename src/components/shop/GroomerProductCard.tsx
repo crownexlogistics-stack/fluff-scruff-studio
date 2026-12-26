@@ -1,4 +1,4 @@
-import { PawPrint } from "lucide-react";
+import { MoreHorizontal, PawPrint } from "lucide-react";
 import { cardStockState, gbp } from "@/lib/shop";
 import type { GroomerProduct } from "./groomerShopData";
 
@@ -39,7 +39,10 @@ export function GroomerProductCard({ product, onSelect }: Props) {
         )}
       </div>
       <div className="flex min-w-0 flex-1 flex-col gap-2 p-3 sm:p-4">
-        <h2 className="min-h-10 font-heading text-base leading-tight sm:text-lg">{product.short_name}</h2>
+        <div className="flex items-start gap-1">
+          <h2 className="min-h-10 flex-1 font-heading text-base leading-tight sm:text-lg">{product.short_name}</h2>
+          <MoreHorizontal className="mt-0.5 h-5 w-5 shrink-0 text-muted-foreground/70" aria-hidden="true" />
+        </div>
         {out ? (
           <p className="text-xl font-extrabold leading-tight text-destructive sm:text-2xl">Out of stock</p>
         ) : (

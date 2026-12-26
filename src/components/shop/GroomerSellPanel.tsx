@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { useMutation } from "@tanstack/react-query";
+import { useMutation, useQuery } from "@tanstack/react-query";
 import { PawPrint } from "lucide-react";
 import { toast } from "sonner";
 import { supabase } from "@/integrations/supabase/client";
@@ -26,6 +26,15 @@ type Props = {
 export function GroomerSellPanel({ product, onClose }: Props) {
   const [quantity, setQuantity] = useState("1");
   const refresh = useRefreshShop();
+  const { data: description = "" } = useQuery({
+    queryKey: ["shop", "product-description", product.id],
+    queryFn: async () => {
+      const { data, error } = await supabase.from("shop_products").select("description").eq("id", product.id).maybeSingle();
+      if (error) throw error;
+      return data?.description?.trim() ?? "";
+    },
+    retry: false,
+  });
 
   useEffect(() => {
     setQuantity("1");
@@ -78,6 +87,9 @@ export function GroomerSellPanel({ product, onClose }: Props) {
           </div>
         </div>
         <form className="space-y-4 px-5 py-5" onSubmit={(event) => { event.preventDefault(); save.mutate(); }}>
+          {description && (
+            <p data-testid="groomer-product-description" className="whitespace-pre-line rounded-2xl bg-secondary/50 px-4 py-3 text-sm leading-relaxed text-foreground/80">{description}</p>
+          )}
           <div className="space-y-2">
             <Label htmlFor="groomer-sale-quantity">Quantity</Label>
             <Select value={quantity} onValueChange={setQuantity}>
