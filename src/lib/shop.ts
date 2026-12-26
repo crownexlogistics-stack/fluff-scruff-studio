@@ -7,6 +7,11 @@ const pennies = (n: number) => Math.round(n * 100) / 100;
 export const gbp = (n: number) =>
   new Intl.NumberFormat("en-GB", { style: "currency", currency: "GBP" }).format(Number(n) || 0);
 
+/** Homepage teaser: up to two website products, available ones first, then out of stock. */
+export function homepageShopProducts<T extends { in_stock: boolean }>(products: T[], limit = 2): T[] {
+  return [...products.filter((product) => product.in_stock), ...products.filter((product) => !product.in_stock)].slice(0, limit);
+}
+
 /** Units, revenue and profit, using the price and cost stored at the moment of each sale. Undone sales count for nothing. */
 export function saleTotals(sales: ShopSaleAmounts[]) {
   let units = 0, revenue = 0, profit = 0;

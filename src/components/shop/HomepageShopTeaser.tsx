@@ -1,15 +1,16 @@
 import { ArrowRight } from "lucide-react";
 import { Link, useNavigate } from "react-router-dom";
+import { homepageShopProducts } from "@/lib/shop";
 import { productSlug } from "@/lib/shopSearch";
 import { PublicProductCard } from "./PublicProductCard";
 import type { PublicShopProduct } from "./publicShopData";
 
-/** Two in-stock products for the homepage. The section disappears until both are available. */
+/** Up to two website products for the homepage, in-stock first. Hidden only when none are switched on. */
 export function HomepageShopTeaser({ products }: { products: PublicShopProduct[] }) {
   const navigate = useNavigate();
-  const featured = products.filter((product) => product.in_stock).slice(0, 2);
+  const featured = homepageShopProducts(products);
 
-  if (featured.length < 2) return null;
+  if (featured.length === 0) return null;
 
   return (
     <section data-testid="homepage-shop-teaser" aria-labelledby="homepage-shop-heading" className="bg-secondary/25 py-10 sm:py-14">
