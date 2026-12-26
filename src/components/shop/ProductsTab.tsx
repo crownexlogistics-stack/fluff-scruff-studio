@@ -42,7 +42,7 @@ export function ProductsTab() {
         )}
       </div>
 
-      {isLoading && <div className="grid gap-3 lg:grid-cols-2">{[0, 1, 2, 3].map((i) => <Skeleton key={i} className="h-40 rounded-2xl" />)}</div>}
+      {isLoading && <div className="grid grid-cols-1 gap-3 lg:grid-cols-2">{[0, 1, 2, 3].map((i) => <Skeleton key={i} className="h-40 rounded-2xl" />)}</div>}
       {error && <div className="rounded-2xl border bg-card p-6 text-center"><p className="mb-3">We couldn't load the shop products.</p><Button variant="outline" onClick={() => refetch()}>Try again</Button></div>}
       {!isLoading && !error && shown.length === 0 && (
         <div className="rounded-2xl border bg-card p-10 text-center">
@@ -52,9 +52,9 @@ export function ProductsTab() {
         </div>
       )}
 
-      <div className="grid gap-3 lg:grid-cols-2">
+      <div className="grid grid-cols-1 gap-3 lg:grid-cols-2">
         {shown.map((p) => (
-          <article key={p.id} data-testid={`shop-product-${p.short_name}`} className={`rounded-2xl border bg-card p-4 shadow-sm ${p.is_archived ? "opacity-70" : ""}`}>
+          <article key={p.id} data-testid={`shop-product-${p.short_name}`} className={`min-w-0 rounded-2xl border bg-card p-4 shadow-sm ${p.is_archived ? "opacity-70" : ""}`}>
             <div className="flex gap-4">
               <div className="h-20 w-20 shrink-0 overflow-hidden rounded-xl bg-muted flex items-center justify-center">
                 {p.photo_url ? <img src={p.photo_url} alt={p.name} loading="lazy" className="h-full w-full object-cover" /> : <PawPrint className="h-7 w-7 text-muted-foreground" />}
