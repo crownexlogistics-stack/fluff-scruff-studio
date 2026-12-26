@@ -1,6 +1,6 @@
 import { useState, useEffect, useRef } from "react";
 import { useNavigate, Navigate } from "react-router-dom";
-import { Phone, MapPin, Clock, Instagram, Facebook, PawPrint, LogIn, LogOut, Star, Menu, X } from "lucide-react";
+import { Phone, MapPin, Clock, Instagram, Facebook, PawPrint, LogIn, LogOut, Star, Menu, X, Scissors, Info, Package, Gift, ShoppingBag, GraduationCap, UserRound, type LucideIcon } from "lucide-react";
 import { useAuth } from "@/hooks/useAuth";
 import { useUserRole } from "@/hooks/useUserRole";
 import { Link } from "react-router-dom";
@@ -22,6 +22,20 @@ import { ChristmasBanner, ChristmasSpotlight, ChristmasHeroWrap } from "@/compon
 import { HomepageShopTeaser } from "@/components/shop/HomepageShopTeaser";
 import { usePublicShop } from "@/components/shop/publicShopData";
 
+const menuRowClass = "flex min-h-12 w-full items-center gap-3 rounded-2xl px-3 py-2 text-left font-body text-[15px] font-semibold text-foreground/85 transition-colors hover:bg-secondary/70 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring motion-reduce:transition-none";
+
+function MenuItem({ icon: Icon, label, badge }: { icon: LucideIcon; label: string; badge?: string }) {
+  return (
+    <>
+      <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-secondary text-accent">
+        <Icon className="h-4 w-4" aria-hidden="true" />
+      </span>
+      <span className="flex-1">{label}</span>
+      {badge && <span className="rounded-full bg-accent/10 px-2 py-0.5 text-[10px] font-bold uppercase tracking-wide text-accent">{badge}</span>}
+    </>
+  );
+}
+
 const CustomerHome = () => {
   const { user, signOut, loading: authLoading } = useAuth();
   const { role, loading: roleLoading } = useUserRole(user?.id);
@@ -34,6 +48,23 @@ const CustomerHome = () => {
   const { data: seasonal } = useSeasonalTheme();
   const { data: publicShop } = usePublicShop();
   const websiteShopProducts = publicShop?.products ?? [];
+
+  useEffect(() => {
+    if (!mobileMenuOpen) return;
+    const previousBodyOverflow = document.body.style.overflow;
+    const previousRootOverflow = document.documentElement.style.overflow;
+    document.body.style.overflow = "hidden";
+    document.documentElement.style.overflow = "hidden";
+    const closeOnEscape = (event: KeyboardEvent) => {
+      if (event.key === "Escape") setMobileMenuOpen(false);
+    };
+    window.addEventListener("keydown", closeOnEscape);
+    return () => {
+      document.body.style.overflow = previousBodyOverflow;
+      document.documentElement.style.overflow = previousRootOverflow;
+      window.removeEventListener("keydown", closeOnEscape);
+    };
+  }, [mobileMenuOpen]);
 
   const isStaff = role === "manager" || role === "director" || role === "groomer";
 
@@ -56,8 +87,8 @@ const CustomerHome = () => {
       {seasonal === "halloween" && <HalloweenBanner />}
       {seasonal === "christmas" && <ChristmasBanner />}
       {/* ══════ NAVBAR ══════ */}
-      <nav className="sticky top-0 z-50 bg-background border-b border-border/10">
-        <div className="max-w-6xl mx-auto px-4 sm:px-6 flex items-center justify-between h-16">
+      <nav className={`sticky top-0 ${mobileMenuOpen ? "z-[70]" : "z-50"} bg-background border-b border-border/10`}>
+        <div className="relative max-w-6xl mx-auto px-4 sm:px-6 flex items-center justify-between h-16">
           <a href="#" onClick={(e) => { e.preventDefault(); window.scrollTo({ top: 0, behavior: 'smooth' }); }} className="flex items-center gap-2.5 cursor-pointer">
             <img src={logo} alt="Fluff & Scruff" className="h-10 sm:h-12 w-auto" />
             <div className="hidden sm:block">
@@ -74,42 +105,86 @@ const CustomerHome = () => {
               Book Now
             </button>
             <button
+              type="button"
               onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
               className="flex items-center justify-center h-10 w-10 rounded-full text-foreground/70 hover:text-foreground transition-colors"
               aria-label="Toggle menu"
+              aria-expanded={mobileMenuOpen}
+              aria-controls="customer-menu"
             >
-              {mobileMenuOpen ? <X className="h-5 w-5" /> : <Menu className="h-5 w-5" />}
+              <Menu className="h-5 w-5" />
             </button>
           </div>
-        </div>
 
-        {mobileMenuOpen && (
-          <div className="border-t border-border/30 bg-background px-4 py-4 space-y-1 animate-in slide-in-from-top-2 duration-200">
-            <a href="#services" onClick={() => setMobileMenuOpen(false)} className="block px-3 py-2.5 rounded-2xl text-sm font-semibold font-body text-foreground/80 hover:bg-muted/50 transition-colors">Services</a>
-            <a href="#about" onClick={() => setMobileMenuOpen(false)} className="block px-3 py-2.5 rounded-2xl text-sm font-semibold font-body text-foreground/80 hover:bg-muted/50 transition-colors">About</a>
-            <a href="#contact" onClick={() => setMobileMenuOpen(false)} className="block px-3 py-2.5 rounded-2xl text-sm font-semibold font-body text-foreground/80 hover:bg-muted/50 transition-colors">Contact</a>
-            <Link to="/packages" onClick={() => setMobileMenuOpen(false)} className="block px-3 py-2.5 rounded-2xl text-sm font-semibold font-body text-accent hover:bg-accent/10 transition-colors">📦 Package Deals</Link>
-            <Link to="/vouchers" onClick={() => setMobileMenuOpen(false)} className="block px-3 py-2.5 rounded-2xl text-sm font-semibold font-body text-accent hover:bg-accent/10 transition-colors">🎁 Gift Vouchers</Link>
-            {websiteShopProducts.length > 0 && (
-              <Link to="/salon-shop" onClick={() => setMobileMenuOpen(false)} className="block px-3 py-2.5 rounded-2xl text-sm font-semibold font-body text-foreground/80 hover:bg-muted/50 transition-colors">Shop</Link>
-            )}
-            <Link to="/academy" onClick={() => setMobileMenuOpen(false)} className="block px-3 py-2.5 rounded-2xl text-sm font-semibold font-body text-foreground/80 hover:bg-muted/50 transition-colors">🎓 Academy</Link>
-            {accountLink && (
-              <Link to={accountLink} onClick={() => setMobileMenuOpen(false)} className="block px-3 py-2.5 rounded-2xl text-sm font-semibold font-body text-foreground/80 hover:bg-muted/50 transition-colors">My Account</Link>
-            )}
-            <div className="pt-2 border-t border-border/30">
-              {user ? (
-                <button onClick={async () => { setMobileMenuOpen(false); await signOut(); }} className="flex items-center gap-2 px-3 py-2.5 rounded-2xl text-sm font-semibold font-body text-muted-foreground hover:bg-muted/50 transition-colors w-full">
-                  <LogOut className="h-4 w-4" /> Sign Out
-                </button>
-              ) : (
-                <Link to="/auth" onClick={() => setMobileMenuOpen(false)} className="flex items-center gap-2 px-3 py-2.5 rounded-2xl text-sm font-semibold font-body text-muted-foreground hover:bg-muted/50 transition-colors">
-                  <LogIn className="h-4 w-4" /> Login
-                </Link>
-              )}
+          {mobileMenuOpen && (
+            <div className="fixed inset-0 z-[60] sm:absolute sm:left-auto sm:bottom-auto sm:right-6 sm:top-[4.25rem] sm:z-50">
+              <button
+                type="button"
+                aria-label="Close menu overlay"
+                onClick={() => setMobileMenuOpen(false)}
+                className="fixed inset-0 bg-foreground/30 backdrop-blur-[1px] sm:bg-transparent sm:backdrop-blur-none"
+              />
+              <div
+                id="customer-menu"
+                role="dialog"
+                aria-modal="true"
+                aria-label="Main menu"
+                className="absolute right-0 top-0 flex h-full w-[85%] max-w-[360px] flex-col overflow-hidden bg-background shadow-2xl animate-in fade-in slide-in-from-right-8 duration-200 motion-reduce:animate-none sm:relative sm:h-auto sm:w-[280px] sm:max-w-none sm:rounded-3xl sm:border sm:border-border/50 sm:shadow-xl sm:slide-in-from-top-2"
+              >
+                <div className="flex items-center justify-between border-b border-border/40 px-5 py-4 sm:px-4">
+                  <div className="flex items-center gap-2.5">
+                    <img src={logo} alt="" className="h-9 w-9 object-contain" />
+                    <span className="font-heading text-sm text-foreground">Fluff &amp; Scruff</span>
+                  </div>
+                  <button
+                    type="button"
+                    aria-label="Close menu"
+                    onClick={() => setMobileMenuOpen(false)}
+                    className="flex h-10 w-10 items-center justify-center rounded-full text-foreground/70 transition-colors hover:bg-secondary hover:text-foreground motion-reduce:transition-none"
+                  >
+                    <X className="h-5 w-5" />
+                  </button>
+                </div>
+
+                <div className="flex-1 overflow-y-auto overscroll-contain px-3 py-3">
+                  <div className="divide-y divide-border/40">
+                    <a href="#services" onClick={() => setMobileMenuOpen(false)} className={menuRowClass}><MenuItem icon={Scissors} label="Services" /></a>
+                    <a href="#about" onClick={() => setMobileMenuOpen(false)} className={menuRowClass}><MenuItem icon={Info} label="About" /></a>
+                    <a href="#contact" onClick={() => setMobileMenuOpen(false)} className={menuRowClass}><MenuItem icon={Phone} label="Contact" /></a>
+                    <Link to="/packages" onClick={() => setMobileMenuOpen(false)} className={menuRowClass}><MenuItem icon={Package} label="Package Deals" /></Link>
+                    <Link to="/vouchers" onClick={() => setMobileMenuOpen(false)} className={menuRowClass}><MenuItem icon={Gift} label="Gift Vouchers" /></Link>
+                    {websiteShopProducts.length > 0 && (
+                      <Link to="/salon-shop" onClick={() => setMobileMenuOpen(false)} className={menuRowClass}><MenuItem icon={ShoppingBag} label="Shop" badge="New" /></Link>
+                    )}
+                    <Link to="/academy" onClick={() => setMobileMenuOpen(false)} className={menuRowClass}><MenuItem icon={GraduationCap} label="Academy" /></Link>
+                    {accountLink && (
+                      <Link to={accountLink} onClick={() => setMobileMenuOpen(false)} className={menuRowClass}><MenuItem icon={UserRound} label="My Account" /></Link>
+                    )}
+                  </div>
+                </div>
+
+                <div className="border-t border-border/40 bg-background p-4">
+                  <button
+                    type="button"
+                    onClick={() => { setMobileMenuOpen(false); navigate("/book"); }}
+                    className="mb-2 flex min-h-12 w-full items-center justify-center rounded-full bg-accent px-5 py-3 font-body text-sm font-bold text-primary-foreground transition-all duration-200 hover:bg-accent/90 active:scale-[0.98] motion-reduce:transition-none"
+                  >
+                    Book Now
+                  </button>
+                  {user ? (
+                    <button onClick={async () => { setMobileMenuOpen(false); await signOut(); }} className="flex min-h-10 w-full items-center justify-center gap-2 rounded-xl px-3 py-2 font-body text-sm font-semibold text-muted-foreground transition-colors hover:bg-muted/50 motion-reduce:transition-none">
+                      <LogOut className="h-4 w-4" /> Sign Out
+                    </button>
+                  ) : (
+                    <Link to="/auth" onClick={() => setMobileMenuOpen(false)} className="flex min-h-10 w-full items-center justify-center gap-2 rounded-xl px-3 py-2 font-body text-sm font-semibold text-muted-foreground transition-colors hover:bg-muted/50 motion-reduce:transition-none">
+                      <LogIn className="h-4 w-4" /> Login
+                    </Link>
+                  )}
+                </div>
+              </div>
             </div>
-          </div>
-        )}
+          )}
+        </div>
       </nav>
 
       {/* ══════ HERO ══════ */}
