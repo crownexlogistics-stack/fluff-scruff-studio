@@ -24,14 +24,13 @@ import { usePublicShop } from "@/components/shop/publicShopData";
 
 const menuRowClass = "flex min-h-12 w-full items-center gap-3 rounded-2xl px-3 py-2 text-left font-body text-[15px] font-semibold text-foreground/85 transition-colors hover:bg-secondary/70 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring motion-reduce:transition-none";
 
-function MenuItem({ icon: Icon, label, badge }: { icon: LucideIcon; label: string; badge?: string }) {
+function MenuItem({ icon: Icon, label }: { icon: LucideIcon; label: string }) {
   return (
     <>
       <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-secondary text-accent">
         <Icon className="h-4 w-4" aria-hidden="true" />
       </span>
       <span className="flex-1">{label}</span>
-      {badge && <span className="rounded-full bg-accent/10 px-2 py-0.5 text-[10px] font-bold uppercase tracking-wide text-accent">{badge}</span>}
     </>
   );
 }
@@ -154,7 +153,7 @@ const CustomerHome = () => {
                     <Link to="/packages" onClick={() => setMobileMenuOpen(false)} className={menuRowClass}><MenuItem icon={Package} label="Package Deals" /></Link>
                     <Link to="/vouchers" onClick={() => setMobileMenuOpen(false)} className={menuRowClass}><MenuItem icon={Gift} label="Gift Vouchers" /></Link>
                     {websiteShopProducts.length > 0 && (
-                      <Link to="/salon-shop" onClick={() => setMobileMenuOpen(false)} className={menuRowClass}><MenuItem icon={ShoppingBag} label="Shop" badge="New" /></Link>
+                      <Link to="/salon-shop" onClick={() => setMobileMenuOpen(false)} className={menuRowClass}><MenuItem icon={ShoppingBag} label="Shop" /></Link>
                     )}
                     <Link to="/academy" onClick={() => setMobileMenuOpen(false)} className={menuRowClass}><MenuItem icon={GraduationCap} label="Academy" /></Link>
                     {accountLink && (
