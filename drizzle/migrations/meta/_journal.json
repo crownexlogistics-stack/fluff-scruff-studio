@@ -99,6 +99,13 @@
       "when": 1798294744474,
       "tag": "0013_shop_search_log_no_direct_access",
       "breakpoints": true
+    },
+    {
+      "idx": 14,
+      "version": "7",
+      "when": 1798295251232,
+      "tag": "0014_shop_search_log_min_three_letters",
+      "breakpoints": true
     }
   ]
 }
