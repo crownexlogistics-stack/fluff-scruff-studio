@@ -1,102 +1,75 @@
 import { describe, expect, it } from "vitest";
-import { buildRescheduledBooking, moveBooking } from "../../supabase/functions/phone-booking/rescheduleBooking";
+import { buildRescheduleLogs, moveBooking, needsDeposit } from "../../supabase/functions/phone-booking/rescheduleBooking";
 
 const old = {
-  id: "old", status: "Confirmed", booking_date: "2027-01-08", booking_time: "08:00:00",
+  id: "b1", status: "Confirmed", booking_date: "2027-01-08", booking_time: "08:00:00",
   customer_name: "Test Customer", customer_phone: "+447700900000", customer_email: "test@example.com",
-  dog_name: "Rex", breed_id: "breed", service_id: "service", staff_id: "staff", duration_minutes: 120,
+  dog_name: "Rex", service_id: "service", staff_id: "staff", duration_minutes: 120, booking_source: "online",
   total_price: 57, deposit_paid: 34.2, stripe_payment_id: "pi_1", extra_stripe_payment_ids: ["pi_2"],
-  notes: "Nervous around dryers", voucher_code: "FS-1", voucher_amount: 10,
+  notes: "Nervous around dryers", sms_24h_sent: true, sms_2h_sent: true,
 };
-const slot = { date: "2027-01-11", time: "08:30", staffId: "staff2", serviceId: "service", duration: 120 };
+const slot = { date: "2027-01-11", time: "08:30", staffId: "staff2" };
 
-/** Small in-memory stand-in for the database client. */
-function fakeDb(tables: Record<string, any[]>, opts: { failCancel?: boolean } = {}) {
-  // Mirrors the database trigger: a voucher still linked when its booking is cancelled is forfeited.
-  const forfeited: string[] = [];
-  const from = (table: string) => {
-    const rows = (tables[table] ??= []);
-    const filters: [string, any][] = [];
-    let op = "select";
-    let payload: any;
-    const run = () => {
-      const hit = rows.filter((r) => filters.every(([k, v]) => r[k] === v));
-      if (op === "insert") {
-        const added = [payload].flat().map((p) => ({ id: "new", ...p }));
-        rows.push(...added);
-        return { data: added, error: null };
-      }
-      if (op === "delete") tables[table] = rows.filter((r) => !hit.includes(r));
-      if (op === "update") {
-        if (table === "bookings" && opts.failCancel) return { data: null, error: { message: "boom" } };
-        for (const r of hit) {
-          Object.assign(r, payload);
-          if (table === "bookings" && payload.status === "Cancelled") {
-            for (const v of tables.gift_vouchers ?? []) if (v.redeemed_booking_id === r.id) forfeited.push(v.id);
-          }
-        }
-      }
-      return { data: hit, error: null };
-    };
-    const q: any = {
-      select: () => q,
-      insert: (p: any) => ((op = "insert"), (payload = p), q),
-      update: (p: any) => ((op = "update"), (payload = p), q),
-      delete: () => ((op = "delete"), q),
-      eq: (k: string, v: any) => (filters.push([k, v]), q),
-      single: async () => { const r = run(); return { data: r.data?.[0], error: r.error }; },
-      then: (ok: any, bad: any) => Promise.resolve(run()).then(ok, bad),
-    };
-    return q;
+/** In-memory bookings table that only supports updates: an insert or delete would throw. */
+function fakeDb(rows: any[], error: { message: string } | null = null) {
+  return {
+    from: (table: string) => {
+      expect(table).toBe("bookings");
+      let payload: any;
+      const filters: [string, any][] = [];
+      const q: any = {
+        update: (p: any) => ((payload = p), q),
+        eq: (k: string, v: any) => (filters.push([k, v]), q),
+        select: async () => {
+          if (error) return { data: null, error };
+          const hit = rows.filter((r) => filters.every(([k, v]) => r[k] === v));
+          hit.forEach((r) => Object.assign(r, payload));
+          return { data: hit, error: null };
+        },
+      };
+      return q;
+    },
   };
-  return { client: { from }, forfeited };
 }
 
-const seed = () => ({
-  bookings: [{ ...old }],
-  booking_addons: [{ id: "a", booking_id: "old", addon_id: "extra", added_by_staff: false }],
-  gift_vouchers: [{ id: "v", redeemed_booking_id: "old" }],
-  coupon_usages: [{ id: "c", booking_id: "old" }],
-  package_sessions: [],
-} as Record<string, any[]>);
-
 describe("phone reschedule", () => {
-  it("copies payment, contact, service, price and notes to the new slot", () => {
-    expect(buildRescheduledBooking(old, slot)).toMatchObject({
-      deposit_paid: 34.2, stripe_payment_id: "pi_1", extra_stripe_payment_ids: ["pi_2"],
-      customer_email: "test@example.com", customer_name: "Test Customer", dog_name: "Rex",
-      breed_id: "breed", service_id: "service", total_price: 57, status: "Confirmed",
-      booking_date: "2027-01-11", booking_time: "08:30", staff_id: "staff2",
-      notes: "Nervous around dryers\nRescheduled from 2027-01-08 08:00 via AI phone receptionist",
+  it("moves the same booking, resets reminders and leaves everything else untouched", async () => {
+    const rows = [{ ...old }];
+    await moveBooking(fakeDb(rows), old, slot);
+    expect(rows).toEqual([{
+      ...old, booking_date: "2027-01-11", booking_time: "08:30", staff_id: "staff2",
+      sms_24h_sent: false, sms_2h_sent: false,
+    }]);
+  });
+
+  it("leaves the original appointment unchanged when the move is refused", async () => {
+    const rows = [{ ...old }];
+    await expect(moveBooking(fakeDb(rows, { message: "slot held" }), old, slot)).rejects.toThrow("slot held");
+    expect(rows).toEqual([old]);
+  });
+
+  it("does not move a booking that was cancelled during the call", async () => {
+    const rows = [{ ...old, status: "Cancelled" }];
+    await expect(moveBooking(fakeDb(rows), old, slot)).rejects.toThrow("changed while");
+    expect(rows[0].booking_date).toBe("2027-01-08");
+  });
+
+  it("records the move as an AI call in the staff history format and the activity log", () => {
+    const { history, activity } = buildRescheduleLogs(old, slot);
+    expect(history).toEqual({
+      booking_id: "b1", event_type: "rescheduled", performed_by: "AI call",
+      old_date: "2027-01-08", old_time: "08:00", new_date: "2027-01-11", new_time: "08:30",
+      note: "Rescheduled from 2027-01-08 08:00 to 2027-01-11 08:30",
+    });
+    expect(activity).toMatchObject({
+      booking_id: "b1", staff_id: "staff2", action_type: "reschedule",
+      action_summary: "AI call: Rescheduled Test Customer from 2027-01-08 08:00 to 2027-01-11 08:30",
     });
   });
 
-  it("confirms when the old booking was Confirmed or had a deposit, otherwise stays Pending", () => {
-    const status = (o: any) => buildRescheduledBooking({ ...old, ...o }, slot).status;
-    expect(status({ status: "Pending", deposit_paid: 10 })).toBe("Confirmed");
-    expect(status({ status: "Confirmed", deposit_paid: 0 })).toBe("Confirmed");
-    expect(status({ status: "Pending", deposit_paid: 0 })).toBe("Pending");
-  });
-
-  it("moves the deposit once, with the voucher, coupon and extras, and cancels without forfeiting", async () => {
-    const tables = seed();
-    const db = fakeDb(tables);
-    await moveBooking(db.client, old, slot);
-    const before = tables.bookings.find((b) => b.id === "old");
-    expect(before).toMatchObject({ status: "Cancelled", deposit_paid: 0, stripe_payment_id: null });
-    // Still recognised as recorded, so payment matching never credits the cancelled booking again.
-    expect(before.extra_stripe_payment_ids).toEqual(["pi_1", "pi_2"]);
-    expect(tables.bookings.filter((b) => b.stripe_payment_id === "pi_1").map((b) => b.id)).toEqual(["new"]);
-    expect(tables.gift_vouchers[0].redeemed_booking_id).toBe("new");
-    expect(tables.coupon_usages[0].booking_id).toBe("new");
-    expect(tables.booking_addons.some((a) => a.booking_id === "new" && a.addon_id === "extra")).toBe(true);
-    expect(db.forfeited).toEqual([]);
-  });
-
-  it("leaves the original appointment intact when the move fails", async () => {
-    const tables = seed();
-    await expect(moveBooking(fakeDb(tables, { failCancel: true }).client, old, slot)).rejects.toThrow("boom");
-    expect(tables.bookings).toEqual([old]);
-    expect(tables.gift_vouchers[0].redeemed_booking_id).toBe("old");
+  it("only asks for a deposit when nothing is paid and the booking is not confirmed", () => {
+    expect(needsDeposit({ status: "Pending", deposit_paid: 0 })).toBe(true);
+    expect(needsDeposit({ status: "Pending", deposit_paid: 10 })).toBe(false);
+    expect(needsDeposit({ status: "Confirmed", deposit_paid: 0 })).toBe(false);
   });
 });

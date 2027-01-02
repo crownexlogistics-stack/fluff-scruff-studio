@@ -1,6 +1,6 @@
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
 import { OPEN_DOW, findSlotsForGroomer } from "./availabilityHours.ts";
-import { moveBooking } from "./rescheduleBooking.ts";
+import { buildRescheduleLogs, moveBooking, needsDeposit } from "./rescheduleBooking.ts";
 
 const corsHeaders = {
   "Access-Control-Allow-Origin": "*",
@@ -1502,7 +1502,7 @@ Deno.serve(async (req) => {
         });
       }
 
-      // From here on the original stays untouched until the new booking exists.
+      // Nothing is changed until every check below has passed.
       const fail = (error: string, status: number) =>
         json({
           success: false,
@@ -1602,66 +1602,34 @@ Deno.serve(async (req) => {
       }
       if (!slotFree) return fail(verify?.reason || "That time slot is no longer available", 409);
 
-      let created: { id: string; status: string };
+      const slot = { date: new_date, time: new_time, staffId: groomer.id };
       try {
-        created = await moveBooking(supabase, existing, {
-          date: new_date,
-          time: new_time,
-          staffId: groomer.id,
-          serviceId,
-          duration,
-        });
+        await moveBooking(supabase, existing, slot);
       } catch (e) {
         console.error("[reschedule_booking] move failed", e);
         return fail(`Failed to reschedule: ${(e as Error).message}`, 500);
       }
-      console.log("[reschedule_booking] moved", existing.id, "→", created.id, created.status);
+      console.log("[reschedule_booking] moved", existing.id, "to", new_date, new_time);
 
-      const confirmed = created.status === "Confirmed";
+      const confirmed = !needsDeposit(existing);
       const paid = Number(existing.deposit_paid || 0);
       const oldTime = String(existing.booking_time).slice(0, 5);
-      const moved = { old_date: existing.booking_date, old_time: oldTime, new_date, new_time };
-      const { error: auditErr } = await supabase.from("booking_audit_log").insert([
-        {
-          booking_id: existing.id,
-          event_type: "cancelled_by_ai",
-          performed_by: "AI Receptionist",
-          ...moved,
-          note: `Moved to ${new_date} ${new_time} via phone call.` +
-            (paid > 0
-              ? ` Deposit of £${paid.toFixed(2)} transferred to the new booking (${existing.stripe_payment_id || "no card payment"}) — not refunded or forfeited.`
-              : ""),
-        },
-        {
-          booking_id: created.id,
-          event_type: "rescheduled",
-          performed_by: "AI Receptionist",
-          ...moved,
-          note: `Rescheduled from ${existing.booking_date} ${oldTime} to ${new_date} ${new_time}`,
-        },
-      ]);
+      const logs = buildRescheduleLogs(existing, slot);
+      const { error: auditErr } = await supabase.from("booking_audit_log").insert(logs.history);
       if (auditErr) console.error("[reschedule_booking] audit log failed", auditErr);
 
-      const { error: activityErr } = await supabase.from("groomer_activity_log").insert({
-        staff_id: groomer.id,
-        action_type: "reschedule",
-        action_summary:
-          `AI Receptionist moved ${existing.customer_name} (${existing.dog_name}) from ` +
-          `${existing.booking_date} ${oldTime} to ${new_date} ${new_time} via phone call`,
-        booking_id: created.id,
-        customer_name: existing.customer_name,
-        dog_name: existing.dog_name,
-        booking_date: new_date,
-        booking_time: new_time,
-        service_name: serviceLabel,
-        extra_details: { source: "phone_ai", performed_by: "AI Receptionist" },
-      });
+      const { error: activityErr } = await supabase
+        .from("groomer_activity_log").insert({ ...logs.activity, service_name: serviceLabel });
       if (activityErr) console.error("[reschedule_booking] activity log failed", activityErr);
 
       // Only ask for a deposit when nothing is paid and the booking isn't confirmed.
-      if (!confirmed) {
+      // It is the same booking, so a request still waiting to go out covers it.
+      const { data: waiting } = confirmed ? { data: null } : await supabase
+        .from("phone_booking_deposit_queue")
+        .select("id").eq("booking_id", existing.id).eq("status", "pending").limit(1);
+      if (!confirmed && !waiting?.length) {
         const { error: queueErr } = await supabase.from("phone_booking_deposit_queue").insert({
-          booking_id: created.id,
+          booking_id: existing.id,
           customer_phone: existing.customer_phone,
           customer_name: existing.customer_name,
           status: "pending",
@@ -1669,23 +1637,31 @@ Deno.serve(async (req) => {
         if (queueErr) console.error("[reschedule_booking] deposit queue insert failed", queueErr);
       }
 
-      // Best-effort messages — the move itself is already saved. A Pending booking
-      // gets the "updated" email so its real confirmation still goes out on payment.
+      // Best-effort messages — the move itself is already saved. Always the
+      // "updated" email: a booking's "confirmation" is only ever sent once, so
+      // asking for it again would silently send nothing.
       const sendCustomerEmail = async () => {
         if (!existing.customer_email) return;
         const { data, error } = await supabase.functions.invoke("send-booking-email", {
           body: {
-            booking_id: created.id,
-            email_type: confirmed ? "confirmation" : "appointment_updated",
+            booking_id: existing.id,
+            email_type: "appointment_updated",
           },
         });
         if (error) throw error;
         if (!data?.success) throw new Error(data?.message || "Email not sent");
       };
+      const notifyGroomer = async () => {
+        const { error } = await supabase.functions.invoke("notify-groomer", {
+          body: { booking_id: existing.id, notification_type: "booking_edited" },
+        });
+        if (error) throw error;
+      };
       const customerFirst = String(existing.customer_name).split(" ")[0];
       const groomerFirst = groomer.name.split(" ")[0] || groomer.name;
       const results = await Promise.allSettled([
         sendCustomerEmail(),
+        notifyGroomer(),
         sendSms(
           normalizePhone(existing.customer_phone),
           `Hi ${customerFirst}, your grooming appointment for ${existing.dog_name} has been ` +
@@ -1700,21 +1676,21 @@ Deno.serve(async (req) => {
            <p><strong>Service:</strong> ${serviceLabel}</p>
            <p><strong>From:</strong> ${existing.booking_date} at ${oldTime}</p>
            <p><strong>To:</strong> ${new_date} at ${new_time} with ${groomer.name}</p>
-           <p><strong>Status:</strong> ${created.status}</p>
-           <p><strong>Price:</strong> £${Number(existing.total_price).toFixed(2)} — deposit carried over: £${paid.toFixed(2)}</p>
-           <p><strong>Booking ID:</strong> ${created.id}</p>`,
+           <p><strong>Status:</strong> ${existing.status}</p>
+           <p><strong>Price:</strong> £${Number(existing.total_price).toFixed(2)} — deposit paid: £${paid.toFixed(2)}</p>
+           <p><strong>Booking ID:</strong> ${existing.id}</p>`,
         ),
       ]);
       results.forEach((res, n) => {
         if (res.status === "rejected") {
-          console.error(`[reschedule_booking] ${["customer email", "sms", "salon email"][n]} failed`, res.reason);
+          console.error(`[reschedule_booking] ${["customer email", "groomer email", "sms", "salon email"][n]} failed`, res.reason);
         }
       });
 
       return json({
         success: true,
-        cancelled_booking_id: existing.id,
-        new_booking_id: created.id,
+        cancelled_booking_id: null,
+        new_booking_id: existing.id,
         message: "Rescheduled successfully",
       });
     }
