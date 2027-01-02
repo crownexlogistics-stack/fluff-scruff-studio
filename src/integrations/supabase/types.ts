@@ -3354,33 +3354,42 @@ export type Database = {
       }
       phone_booking_deposit_queue: {
         Row: {
+          alerted_at: string | null
+          attempts: number
           booking_id: string
           created_at: string
           customer_name: string | null
           customer_phone: string
           id: string
           last_error: string | null
+          next_attempt_at: string | null
           sent_at: string | null
           status: string
         }
         ComputedFields: never
         Insert: {
+          alerted_at?: string | null
+          attempts?: number
           booking_id: string
           created_at?: string
           customer_name?: string | null
           customer_phone: string
           id?: string
           last_error?: string | null
+          next_attempt_at?: string | null
           sent_at?: string | null
           status?: string
         }
         Update: {
+          alerted_at?: string | null
+          attempts?: number
           booking_id?: string
           created_at?: string
           customer_name?: string | null
           customer_phone?: string
           id?: string
           last_error?: string | null
+          next_attempt_at?: string | null
           sent_at?: string | null
           status?: string
         }
